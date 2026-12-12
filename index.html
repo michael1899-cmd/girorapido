@@ -5,21 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>GiroRapido 100</title>
+  <meta name="apple-mobile-web-app-title" content="GiroRapido 100" />
+  <title>GiroRapido 100 • Prov. Catania • Google Maps</title>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-light: #334155;
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
-      --success: #10b981;
-      --warning: #f59e0b;
+      --bg: #0b1120;
+      --card: #111827;
+      --card2: #1f2937;
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+      --accent2: #10b981;
+      --warn: #f59e0b;
       --danger: #ef4444;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: #334155;
+      --border: #374151;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -27,50 +27,23 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 40px;
+      padding-bottom: 90px;
     }
     header {
-      background: #020617;
-      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 17, 32, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      border-bottom: 1px solid var(--border);
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .logo {
-      background: var(--primary);
-      width: 34px; height: 34px;
-      border-radius: 8px;
-      display: grid; place-items: center;
-      font-weight: 800; font-size: 16px;
-    }
-    .brand h1 { margin: 0; font-size: 17px; }
-    .status-badge { font-size: 11px; color: var(--success); display: block; margin-top: 2px; }
-    .btn {
-      border: none;
-      border-radius: 10px;
-      padding: 11px 14px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      color: #fff;
-      background: var(--card-light);
-    }
-    .btn-primary { background: var(--primary); }
-    .btn-success { background: var(--success); }
-    .btn-warning { background: var(--warning); color: #000; }
-    .btn-danger { background: var(--danger); }
-    .btn-sm { padding: 7px 11px; font-size: 13px; border-radius: 8px; }
-    .btn-block { width: 100%; }
-    .container { max-width: 680px; margin: 0 auto; padding: 14px; }
+    header h1 { margin: 0; font-size: 18px; font-weight: 800; }
+    header .sub { font-size: 11px; color: var(--accent2); font-weight: 600; }
+    .container { padding: 14px; max-width: 680px; margin: 0 auto; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -78,790 +51,669 @@
       padding: 14px;
       margin-bottom: 14px;
     }
-    .card-title { font-size: 15px; font-weight: 700; margin: 0 0 10px 0; display: flex; justify-content: space-between; align-items: center; }
-    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; }
-    input, select, textarea {
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: #fff;
+      background: var(--card2);
+      border: 1px solid var(--border);
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); }
+    .btn-green { background: var(--accent2); border-color: var(--accent2); color: #052e16; }
+    .btn-warn { background: var(--warn); border-color: var(--warn); color: #1f2937; }
+    .btn-danger { background: var(--danger); border-color: var(--danger); }
+    .btn-full { width: 100%; }
+    .btn-sm { padding: 7px 10px; font-size: 12px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    input, textarea, select {
       width: 100%;
       background: #0f172a;
-      border: 1px solid var(--border);
       color: var(--text);
+      border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 11px;
+      padding: 10px 12px;
       font-size: 15px;
+      margin-bottom: 10px;
       font-family: inherit;
     }
-    textarea { min-height: 150px; resize: vertical; line-height: 1.45; }
-    .row { display: flex; gap: 8px; align-items: center; }
-    .row > input { flex: 1; }
-    .hidden { display: none !important; }
-    .pill {
-      background: #0f172a;
-      border: 1px solid var(--border);
-      padding: 4px 10px;
+    textarea { min-height: 95px; resize: vertical; }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
       border-radius: 999px;
-      font-size: 12px;
-      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      background: #1e293b;
+      color: #93c5fd;
     }
-    /* Scanner UI */
-    #scannerBox {
-      margin-top: 10px;
-      background: #020617;
-      border-radius: 12px;
-      padding: 10px;
-      border: 1px solid var(--primary);
-    }
-    #cameraVideo {
-      width: 100%;
-      max-height: 240px;
-      object-fit: cover;
-      border-radius: 8px;
-      background: #000;
-    }
-    .ocr-log { font-size: 12px; color: var(--warning); margin-top: 6px; min-height: 18px; }
-    /* Progress */
-    .progress-wrap {
-      background: #0f172a;
-      border-radius: 99px;
-      height: 10px;
-      overflow: hidden;
-      margin: 10px 0;
-    }
-    .progress-bar {
-      height: 100%;
-      background: var(--primary);
-      width: 0%;
-      transition: width 0.2s;
-    }
-    /* Stop items */
     .stop-item {
       background: #0f172a;
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
       display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 10px;
-      align-items: flex-start;
     }
-    .stop-item.done { opacity: 0.45; }
-    .stop-item.done .stop-addr { text-decoration: line-through; }
+    .stop-item.done { opacity: 0.45; text-decoration: line-through; }
     .stop-num {
-      background: var(--primary);
+      min-width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent);
       color: #fff;
       font-weight: 800;
       font-size: 13px;
-      min-width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      display: grid;
-      place-items: center;
-      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    .stop-item.depot .stop-num { background: var(--warning); color: #000; }
-    .stop-body { flex: 1; min-width: 0; }
-    .stop-addr { font-weight: 700; font-size: 15px; word-break: break-word; }
-    .stop-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
-    .stop-actions { display: flex; flex-direction: column; gap: 6px; }
-    .warn-box {
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid var(--danger);
-      color: #fecaca;
-      padding: 10px;
-      border-radius: 10px;
+    .stop-info { flex: 1; min-width: 0; }
+    .stop-title { font-size: 14px; font-weight: 700; word-break: break-word; }
+    .stop-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .status-bar {
       font-size: 13px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #1e293b;
+      border-left: 4px solid var(--accent);
       margin-bottom: 12px;
+      display: none;
     }
-    .summary-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .stat-box {
-      background: #0f172a;
+    .status-bar.show { display: block; }
+    .hidden { display: none !important; }
+    #cameraInput { display: none; }
+    .pill-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+    .pill-tabs button { flex: 1; }
+    .pill-tabs button.active { background: var(--accent); border-color: var(--accent); }
+    .warn-box {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid var(--warn);
+      color: #fde68a;
       padding: 10px;
       border-radius: 10px;
-      text-align: center;
-      border: 1px solid var(--border);
+      font-size: 12px;
+      margin-bottom: 10px;
     }
-    .stat-val { font-size: 16px; font-weight: 800; color: var(--primary); }
-    .stat-lbl { font-size: 11px; color: var(--muted); }
   </style>
 </head>
 <body>
-
-<header>
-  <div class="brand">
-    <div class="logo">100</div>
+  <header>
     <div>
       <h1>GiroRapido 100</h1>
-      <span id="engineStatus" class="status-badge">Pronto • Solo Italia + Apple Mappe</span>
+      <div class="sub">Prov. Catania • Percorso Stradale Reale • Google Maps</div>
     </div>
-  </div>
-  <button class="btn btn-sm" onclick="toggleSettings()">Impostazioni</button>
-</header>
+    <button class="btn btn-sm" onclick="toggleSettings()">⚙️ Impostazioni</button>
+  </header>
 
-<div class="container">
+  <div class="container">
+    <div id="statusBar" class="status-bar"></div>
 
-  <!-- SETTINGS -->
-  <div id="settingsPanel" class="card hidden">
-    <div class="card-title">
-      <span>Configurazione & Partenza/Arrivo</span>
-      <button class="btn btn-sm" onclick="toggleSettings()">Chiudi</button>
+    <!-- IMPOSTAZIONI -->
+    <div id="settingsCard" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong>⚙️ Configurazione Giro (Prov. Catania)</strong>
+        <button class="btn btn-sm" onclick="toggleSettings()">Chiudi</button>
+      </div>
+
+      <label>📍 Indirizzo di PARTENZA (es. Centro Postale / Deposito / Casa)</label>
+      <input id="startInput" type="text" placeholder="Es. Via Vittorio Emanuele 100, Adrano" />
+
+      <label>🏁 Indirizzo di ARRIVO (lascia vuoto per tornare alla Partenza)</label>
+      <input id="endInput" type="text" placeholder="Es. Lascia vuoto per giro ad anello, oppure inserisci arrivo" />
+
+      <label>🏘️ Comune predefinito (se manca sull'etichetta)</label>
+      <input id="defaultCityInput" type="text" placeholder="Es. Adrano" value="Adrano" />
+
+      <label>🔑 TomTom API Key (opzionale - migliora ricerca numeri civici)</label>
+      <input id="tomtomKeyInput" type="password" placeholder="Opzionale: incolla chiave TomTom se ce l'hai" />
+
+      <button class="btn btn-green btn-full" onclick="saveSettings()">💾 Salva Impostazioni</button>
     </div>
 
-    <div style="margin-bottom:12px;">
-      <label>1. Motore di Calcolo Stradale</label>
-      <select id="providerSelect" onchange="saveSettings()">
-        <option value="tomtom">TomTom Traffico Live (Consigliato con API Key)</option>
-        <option value="osrm">OpenStreetMap / OSRM Stradale (Gratuito senza Key)</option>
-      </select>
-    </div>
+    <!-- INSERIMENTO PACCHI -->
+    <div class="card">
+      <div class="pill-tabs">
+        <button id="tabScan" class="btn active" onclick="switchTab('scan')">📷 Scansiona Etichetta</button>
+        <button id="tabBulk" class="btn" onclick="switchTab('bulk')">📋 Incolla Lista</button>
+      </div>
 
-    <div style="margin-bottom:12px;">
-      <label>2. API Key TomTom (Salvataggio automatico)</label>
-      <div class="row">
-        <input type="text" id="apiKeyInput" placeholder="Incolla qui la tua API Key TomTom" oninput="saveSettings()" />
-        <button class="btn btn-sm" onclick="pasteTo('apiKeyInput')">Incolla</button>
+      <!-- TAB SCANSIONE -->
+      <div id="panelScan">
+        <input type="file" id="cameraInput" accept="image/*" capture="environment" onchange="handleCameraCapture(event)" />
+        <button class="btn btn-primary btn-full" style="padding:15px;font-size:16px;" onclick="document.getElementById('cameraInput').click()">
+          📸 Scatta Foto Etichetta Pacco
+        </button>
+        <div style="margin-top:10px;">
+          <label>Oppure scrivi/correggi indirizzo singolo:</label>
+          <div class="row">
+            <input id="singleAddrInput" type="text" style="flex:1;margin:0;" placeholder="Es. Via Roma 45, Biancavilla" />
+            <button class="btn btn-green" onclick="addSingleAddress()">+ Aggiungi</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB LISTA -->
+      <div id="panelBulk" class="hidden">
+        <label>Incolla fino a 100 indirizzi (uno per riga):</label>
+        <textarea id="bulkTextarea" placeholder="Via Garibaldi 12, Adrano&#10;Via Etna 88, Paternò&#10;Corso Italia 34, Biancavilla"></textarea>
+        <button class="btn btn-primary btn-full" onclick="addBulkAddresses()">➕ Importa Indirizzi nella Lista</button>
       </div>
     </div>
 
-    <div style="margin-bottom:12px;">
-      <label>3. Punto di Partenza e Rientro (Anello chiuso)</label>
-      <div class="row">
-        <input type="text" id="depotInput" placeholder="Es. Via Roma 1, Paternò" oninput="saveSettings()" />
-        <button class="btn btn-primary btn-sm" onclick="useCurrentGPS()">GPS</button>
+    <!-- CONTROLLI LISTA & OTTIMIZZAZIONE -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div>
+          <strong>📦 Fermate in lista: <span id="countBadge" class="badge">0 / 100</span></strong>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="clearAll()">🗑️ Svuota</button>
       </div>
-    </div>
 
-    <div>
-      <label>4. Comune / Zona Predefinita (se manca sull'etichetta)</label>
-      <input type="text" id="defaultCityInput" placeholder="Es. Paternò CT" oninput="saveSettings()" />
-    </div>
-  </div>
-
-  <!-- INPUT & SCANNER -->
-  <div class="card">
-    <div class="card-title">
-      <span>Acquisizione Pacchi / Raccomandate</span>
-      <span id="counterPill" class="pill">0 / 100</span>
-    </div>
-
-    <!-- Pulsanti Fotocamera -->
-    <div class="row" style="margin-bottom:10px;">
-      <button id="btnStartCam" class="btn btn-warning btn-block" onclick="startLiveCamera()">
-        Scansiona con Fotocamera Live
+      <button class="btn btn-green btn-full" style="padding:14px;font-size:16px;margin-bottom:10px;" onclick="optimizeRoute()">
+        🧭 Calcola Ordine Stradale Intelligente
       </button>
-      <label class="btn btn-primary" style="margin:0; text-transform:none; color:#fff; white-space:nowrap; cursor:pointer;">
-        Foto Etichetta
-        <input type="file" accept="image/*" capture="environment" class="hidden" onchange="scanPhotoFile(event)" />
-      </label>
-    </div>
 
-    <!-- Box Fotocamera Live -->
-    <div id="scannerBox" class="hidden">
-      <video id="cameraVideo" autoplay playsinline></video>
-      <canvas id="cameraCanvas" class="hidden"></canvas>
-      <div class="row" style="margin-top:8px;">
-        <button class="btn btn-success btn-block" onclick="captureFrameOCR()">Leggi Indirizzo Adesso</button>
-        <button class="btn btn-danger btn-sm" onclick="stopLiveCamera()">Chiudi</button>
-      </div>
-      <div id="ocrStatus" class="ocr-log">Inquadra l'indirizzo del destinatario e premi "Leggi Indirizzo Adesso".</div>
-    </div>
-
-    <label for="addressesInput">Elenco Indirizzi (1 per riga, max 100)</label>
-    <textarea id="addressesInput" placeholder="Es.&#10;Via Vittorio Emanuele 45, Paternò&#10;Via Giovan Battista Nicolosi 112, Paternò" oninput="updateCount()"></textarea>
-
-    <div class="row" style="margin-top:10px;">
-      <button class="btn btn-sm" onclick="pasteAddresses()">Incolla</button>
-      <button class="btn btn-sm" onclick="cleanTextList()">Pulisci Righe</button>
-      <button class="btn btn-danger btn-sm" onclick="clearAll()">Svuota</button>
-    </div>
-
-    <div style="margin-top:12px;">
-      <button id="btnOptimize" class="btn btn-primary btn-block" style="padding:14px; font-size:16px;" onclick="optimizeRoute()">
-        Ordina Giro su Strade Reali (Anello)
-      </button>
-    </div>
-
-    <div id="progressArea" class="hidden" style="margin-top:10px;">
-      <div id="progressText" style="font-size:13px; color:var(--muted);">Elaborazione...</div>
-      <div class="progress-wrap"><div id="progressBar" class="progress-bar"></div></div>
+      <div id="gmapsBlocks" class="hidden" style="margin-bottom:12px;"></div>
+      <div id="unmatchedBox" class="warn-box hidden"></div>
+      <div id="stopsList"></div>
     </div>
   </div>
 
-  <!-- RISULTATI -->
-  <div id="resultsCard" class="card hidden">
-    <div class="card-title">
-      <span>Giro Ottimizzato (Partenza = Arrivo)</span>
-      <button class="btn btn-success btn-sm" onclick="openNextAppleMaps()">Prossima Tappa</button>
-    </div>
+  <script>
+    // Limiti geografici stretti Provincia di Catania
+    const CT_BOUNDS = {
+      minLat: 37.05,
+      maxLat: 37.95,
+      minLon: 14.42,
+      maxLon: 15.30
+    };
 
-    <div class="summary-grid">
-      <div class="stat-box">
-        <div id="statStops" class="stat-val">0</div>
-        <div class="stat-lbl">Consegne</div>
-      </div>
-      <div class="stat-box">
-        <div id="statDist" class="stat-val">0 km</div>
-        <div class="stat-lbl">Strada Reale</div>
-      </div>
-      <div class="stat-box">
-        <div id="statTime" class="stat-val">0 min</div>
-        <div class="stat-lbl">Tempo Guida</div>
-      </div>
-    </div>
+    const CT_COMUNI = [
+      "catania","acireale","paterno","paternò","misterbianco","caltagirone","adrano",
+      "mascalucia","gravina di catania","aci catena","giarre","biancavilla","belpasso",
+      "tremestieri etneo","san giovanni la punta","aci sant'antonio","scordia","palagonia",
+      "bronte","grammichele","motta sant'anastasia","riposto","pedara","trecastagni",
+      "san gregorio di catania","valverde","aci castello","santa venerina","ramacca",
+      "zafferana etnea","randazzo","militello in val di catania","mirabella imbaccari",
+      "mineo","vizzini","linguaglossa","nicolosi","sant'alfio","piedimonte etneo",
+      "fiumefreddo di sicilia","mascali","castiglione di sicilia","maletto","maniace",
+      "ragalna","santa maria di licodia","viagrande","camporotondo etneo","san pietro clarenza",
+      "licodia eubea","mazzarrone","san cono","san michele di ganzaria","castel di iudica",
+      "raddusa","calatabiano","milo"
+    ];
 
-    <div id="notFoundBox" class="warn-box hidden"></div>
+    let stops = JSON.parse(localStorage.getItem("gr100_stops") || "[]");
+    let config = JSON.parse(localStorage.getItem("gr100_config") || '{"start":"","end":"","defaultCity":"Adrano","tomtomKey":""}');
 
-    <div id="stopsList"></div>
-  </div>
+    function init() {
+      document.getElementById("startInput").value = config.start || "";
+      document.getElementById("endInput").value = config.end || "";
+      document.getElementById("defaultCityInput").value = config.defaultCity || "Adrano";
+      document.getElementById("tomtomKeyInput").value = config.tomtomKey || "";
+      renderStops();
+    }
 
-</div>
+    function setStatus(msg, color = "#3b82f6") {
+      const sb = document.getElementById("statusBar");
+      if (!msg) { sb.classList.remove("show"); return; }
+      sb.style.borderLeftColor = color;
+      sb.innerHTML = msg;
+      sb.classList.add("show");
+    }
 
-<script>
-  let liveStream = null;
-  let currentStops = [];
+    function toggleSettings() {
+      document.getElementById("settingsCard").classList.toggle("hidden");
+    }
 
-  // Caricamento iniziale
-  window.addEventListener("DOMContentLoaded", () => {
-    document.getElementById("providerSelect").value = localStorage.getItem("gr_provider") || "tomtom";
-    document.getElementById("apiKeyInput").value = localStorage.getItem("gr_apikey") || "";
-    document.getElementById("depotInput").value = localStorage.getItem("gr_depot") || "";
-    document.getElementById("defaultCityInput").value = localStorage.getItem("gr_city") || "";
-    document.getElementById("addressesInput").value = localStorage.getItem("gr_raw_list") || "";
+    function saveSettings() {
+      config.start = document.getElementById("startInput").value.trim();
+      config.end = document.getElementById("endInput").value.trim();
+      config.defaultCity = document.getElementById("defaultCityInput").value.trim() || "Adrano";
+      config.tomtomKey = document.getElementById("tomtomKeyInput").value.trim();
+      localStorage.setItem("gr100_config", JSON.stringify(config));
+      toggleSettings();
+      setStatus("✅ Impostazioni salvate! Pronto per ottimizzare in Prov. di Catania.", "#10b981");
+    }
 
-    const savedRoute = localStorage.getItem("gr_route_results");
-    if (savedRoute) {
+    function switchTab(tab) {
+      document.getElementById("tabScan").classList.toggle("active", tab === "scan");
+      document.getElementById("tabBulk").classList.toggle("active", tab === "bulk");
+      document.getElementById("panelScan").classList.toggle("hidden", tab !== "scan");
+      document.getElementById("panelBulk").classList.toggle("hidden", tab !== "bulk");
+    }
+
+    function saveStops() {
+      localStorage.setItem("gr100_stops", JSON.stringify(stops));
+      renderStops();
+    }
+
+    function normalizeAddress(raw) {
+      let clean = raw.replace(/\s+/g, " ").trim();
+      if (!clean) return "";
+      const lower = clean.toLowerCase();
+      const hasComune = CT_COMUNI.some(c => lower.includes(c));
+      if (!hasComune && config.defaultCity) {
+        clean += ", " + config.defaultCity;
+      }
+      if (!lower.includes("catania") && !lower.includes("(ct)")) {
+        clean += " (CT)";
+      }
+      return clean;
+    }
+
+    function addSingleAddress() {
+      const inp = document.getElementById("singleAddrInput");
+      const val = inp.value.trim();
+      if (!val) return;
+      if (stops.length >= 100) { alert("Limite massimo 100 pacchi raggiunto."); return; }
+      stops.push({ id: Date.now() + Math.random(), raw: normalizeAddress(val), lat: null, lon: null, label: "", done: false });
+      inp.value = "";
+      saveStops();
+      setStatus("➕ Indirizzo aggiunto.", "#10b981");
+    }
+
+    function addBulkAddresses() {
+      const ta = document.getElementById("bulkTextarea");
+      const lines = ta.value.split(/\n+/).map(l => l.trim()).filter(Boolean);
+      if (!lines.length) return;
+      let added = 0;
+      for (const line of lines) {
+        if (stops.length >= 100) break;
+        stops.push({ id: Date.now() + Math.random(), raw: normalizeAddress(line), lat: null, lon: null, label: "", done: false });
+        added++;
+      }
+      ta.value = "";
+      saveStops();
+      setStatus(`✅ Importati ${added} indirizzi.`, "#10b981");
+    }
+
+    async function handleCameraCapture(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      setStatus("🔍 Lettura etichetta pacco con fotocamera in corso...", "#f59e0b");
       try {
-        const parsed = JSON.parse(savedRoute);
-        currentStops = parsed.stops || [];
-        if (currentStops.length > 0) renderResults(parsed);
-      } catch (e) {}
-    }
-    updateCount();
-    updateEngineBadge();
-  });
-
-  function toggleSettings() {
-    document.getElementById("settingsPanel").classList.toggle("hidden");
-  }
-
-  function saveSettings() {
-    localStorage.setItem("gr_provider", document.getElementById("providerSelect").value);
-    localStorage.setItem("gr_apikey", document.getElementById("apiKeyInput").value.trim());
-    localStorage.setItem("gr_depot", document.getElementById("depotInput").value.trim());
-    localStorage.setItem("gr_city", document.getElementById("defaultCityInput").value.trim());
-    updateEngineBadge();
-  }
-
-  function updateEngineBadge() {
-    const prov = document.getElementById("providerSelect").value;
-    const key = document.getElementById("apiKeyInput").value.trim();
-    const badge = document.getElementById("engineStatus");
-    if (prov === "tomtom" && key.length > 10) {
-      badge.textContent = "TomTom Stradale Live • Solo Italia";
-      badge.style.color = "#10b981";
-    } else {
-      badge.textContent = "OSRM Stradale Gratuito • Solo Italia";
-      badge.style.color = "#38bdf8";
-    }
-  }
-
-  function updateCount() {
-    const raw = document.getElementById("addressesInput").value;
-    localStorage.setItem("gr_raw_list", raw);
-    const lines = getCleanLines(raw);
-    const pill = document.getElementById("counterPill");
-    pill.textContent = `${lines.length} / 100`;
-    pill.style.color = lines.length > 100 ? "#ef4444" : "#94a3b8";
-  }
-
-  function getCleanLines(text) {
-    return text.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 3);
-  }
-
-  async function pasteTo(id) {
-    try {
-      const txt = await navigator.clipboard.readText();
-      document.getElementById(id).value = txt.trim();
-      saveSettings();
-    } catch (e) {
-      alert("Usa 'Incolla' tenendo premuto dentro la casella di testo.");
-    }
-  }
-
-  async function pasteAddresses() {
-    try {
-      const txt = await navigator.clipboard.readText();
-      const box = document.getElementById("addressesInput");
-      box.value = (box.value ? box.value + "\n" : "") + txt.trim();
-      updateCount();
-    } catch (e) {
-      alert("Tieni premuto nel riquadro degli indirizzi e tocca Incolla.");
-    }
-  }
-
-  function cleanTextList() {
-    const box = document.getElementById("addressesInput");
-    const unique = [...new Set(getCleanLines(box.value))];
-    box.value = unique.slice(0, 100).join("\n");
-    updateCount();
-  }
-
-  function clearAll() {
-    if (!confirm("Svuotare la lista e il giro attuale?")) return;
-    document.getElementById("addressesInput").value = "";
-    localStorage.removeItem("gr_raw_list");
-    localStorage.removeItem("gr_route_results");
-    currentStops = [];
-    document.getElementById("resultsCard").classList.add("hidden");
-    updateCount();
-  }
-
-  function useCurrentGPS() {
-    if (!navigator.geolocation) return alert("GPS non disponibile.");
-    navigator.geolocation.getCurrentPosition(pos => {
-      const coords = `${pos.coords.latitude.toFixed(6)}, ${pos.coords.longitude.toFixed(6)}`;
-      document.getElementById("depotInput").value = coords;
-      saveSettings();
-    }, () => alert("Attiva la posizione per Safari nelle Impostazioni iPhone."));
-  }
-
-  // --- FOTOCAMERA & OCR ---
-  async function startLiveCamera() {
-    const box = document.getElementById("scannerBox");
-    const video = document.getElementById("cameraVideo");
-    const log = document.getElementById("ocrStatus");
-    box.classList.remove("hidden");
-    try {
-      liveStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 } },
-        audio: false
-      });
-      video.srcObject = liveStream;
-      log.textContent = "Fotocamera pronta. Inquadra l'indirizzo e tocca 'Leggi Indirizzo Adesso'.";
-    } catch (err) {
-      log.textContent = "Fotocamera live bloccata: usa il tasto blu 'Foto Etichetta' accanto.";
-    }
-  }
-
-  function stopLiveCamera() {
-    if (liveStream) {
-      liveStream.getTracks().forEach(t => t.stop());
-      liveStream = null;
-    }
-    document.getElementById("scannerBox").classList.add("hidden");
-  }
-
-  async function captureFrameOCR() {
-    const video = document.getElementById("cameraVideo");
-    const canvas = document.getElementById("cameraCanvas");
-    const log = document.getElementById("ocrStatus");
-    if (!video.videoWidth) return;
-
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    canvas.getContext("2d").drawImage(video, 0, 0);
-    log.textContent = "Lettura etichetta in corso...";
-    await runOCRSource(canvas, log);
-  }
-
-  async function scanPhotoFile(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    const box = document.getElementById("scannerBox");
-    const log = document.getElementById("ocrStatus");
-    box.classList.remove("hidden");
-    log.textContent = "Lettura foto etichetta in corso...";
-    await runOCRSource(file, log);
-    event.target.value = "";
-  }
-
-  async function runOCRSource(source, logEl) {
-    try {
-      const result = await Tesseract.recognize(source, "ita");
-      const extracted = extractItalianAddress(result.data.text);
-      if (extracted) {
-        const box = document.getElementById("addressesInput");
-        box.value = (box.value ? box.value.trim() + "\n" : "") + extracted;
-        updateCount();
-        logEl.textContent = `Aggiunto: ${extracted}`;
-      } else {
-        logEl.textContent = "Nessuna via riconosciuta. Avvicina la camera all'indirizzo e riprova.";
-      }
-    } catch (e) {
-      logEl.textContent = "Errore durante la lettura OCR.";
-    }
-  }
-
-  function extractItalianAddress(rawText) {
-    const lines = rawText.split(/\r?\n/).map(l => l.replace(/[|_~`]/g, " ").trim()).filter(Boolean);
-    const streetRegex = /\b(via|viale|v\.le|corso|c\.so|piazza|p\.zza|p\.za|largo|vicolo|contrada|c\.da|strada|traversa|lungomare)\b/i;
-    const capCityRegex = /\b\d{5}\s+[A-Za-zÀ-ÿ' ]{2,}/;
-
-    let streetLine = "";
-    let cityLine = "";
-
-    for (let i = 0; i < lines.length; i++) {
-      if (!streetLine && streetRegex.test(lines[i])) {
-        streetLine = lines[i];
-        if (lines[i + 1] && capCityRegex.test(lines[i + 1])) {
-          cityLine = lines[i + 1];
+        const res = await Tesseract.recognize(file, "ita");
+        const text = res.data.text || "";
+        const extracted = extractAddressFromOCR(text);
+        if (extracted) {
+          document.getElementById("singleAddrInput").value = extracted;
+          setStatus(`📷 Indirizzo rilevato: <b>${extracted}</b>. Controlla e premi "+ Aggiungi".`, "#10b981");
+        } else {
+          setStatus("⚠️ Non ho letto chiaramente la via. Scrivila manualmente qui sotto.", "#ef4444");
         }
-      } else if (!cityLine && capCityRegex.test(lines[i])) {
-        cityLine = lines[i];
+      } catch (err) {
+        setStatus("❌ Errore lettura foto: " + err.message, "#ef4444");
       }
+      e.target.value = "";
     }
 
-    if (!streetLine) return null;
-    const defCity = document.getElementById("defaultCityInput").value.trim();
-    if (cityLine) return `${streetLine}, ${cityLine}`;
-    if (defCity) return `${streetLine}, ${defCity}`;
-    return streetLine;
-  }
-
-  // --- GEOCODING SOLO ITALIA CON BIAS LOCALE ---
-  async function geocodeAddress(query, provider, apiKey, biasLat, biasLon, defaultCity) {
-    // Se mancano coordinate dirette
-    const coordMatch = query.match(/^(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)$/);
-    if (coordMatch) {
-      return { lat: parseFloat(coordMatch[1]), lon: parseFloat(coordMatch[2]), label: query };
+    function extractAddressFromOCR(text) {
+      const lines = text.split(/\n+/).map(l => l.trim()).filter(l => l.length > 4);
+      const streetRegex = /\b(via|viale|corso|piazza|piazzale|contrada|c\.da|strada|vicolo|largo|traverse|traversa)\b/i;
+      let streetLine = lines.find(l => streetRegex.test(l)) || "";
+      let cityLine = lines.find(l => CT_COMUNI.some(c => l.toLowerCase().includes(c)) && l !== streetLine) || "";
+      if (streetLine && cityLine) return `${streetLine}, ${cityLine}`;
+      if (streetLine) return streetLine;
+      return lines[0] || "";
     }
 
-    let fullQuery = query;
-    if (defaultCity && !query.toLowerCase().includes(defaultCity.toLowerCase().split(" ")[0])) {
-      fullQuery = `${query}, ${defaultCity}`;
+    function isInsideCataniaProvince(lat, lon, displayText = "") {
+      if (lat < CT_BOUNDS.minLat || lat > CT_BOUNDS.maxLat || lon < CT_BOUNDS.minLon || lon > CT_BOUNDS.maxLon) {
+        return false;
+      }
+      return true;
     }
 
-    // 1. Prova TomTom Search (bloccato su IT + bias posizione)
-    if (provider === "tomtom" && apiKey.length > 10) {
-      let url = `https://api.tomtom.com/search/2/geocode/${encodeURIComponent(fullQuery)}.json?key=${encodeURIComponent(apiKey)}&countrySet=IT&language=it-IT&limit=1`;
-      if (biasLat && biasLon) url += `&lat=${biasLat}&lon=${biasLon}&radius=50000`;
+    async function geocodeCatania(query) {
+      const fullQuery = normalizeAddress(query);
+
+      // 1. Se presente chiave TomTom, prova prima TomTom con bias su Catania
+      if (config.tomtomKey) {
+        try {
+          const urlTT = `https://api.tomtom.com/search/2/geocode/${encodeURIComponent(fullQuery)}.json?key=${encodeURIComponent(config.tomtomKey)}&countrySet=IT&lat=37.5079&lon=15.0830&radius=55000&limit=3`;
+          const r = await fetch(urlTT);
+          if (r.ok) {
+            const d = await r.json();
+            if (d.results && d.results.length) {
+              for (const item of d.results) {
+                const { lat, lon } = item.position;
+                const muni = (item.address?.municipality || "").toLowerCase();
+                const sub = (item.address?.countrySubdivisionName || "").toLowerCase();
+                if (isInsideCataniaProvince(lat, lon) && (sub.includes("sicil") || CT_COMUNI.some(c => muni.includes(c)))) {
+                  return { lat, lon, label: item.address.freeformAddress || fullQuery };
+                }
+              }
+            }
+          }
+        } catch (_) {}
+      }
+
+      // 2. Geocodifica gratuita Nominatim (OpenStreetMap) bloccata sul rettangolo Provincia di Catania
+      const viewbox = `${CT_BOUNDS.minLon},${CT_BOUNDS.maxLat},${CT_BOUNDS.maxLon},${CT_BOUNDS.minLat}`;
+      const urlNom = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&bounded=1&viewbox=${viewbox}&countrycodes=it&q=${encodeURIComponent(fullQuery)}`;
+      const resp = await fetch(urlNom, { headers: { "Accept-Language": "it" } });
+      if (!resp.ok) return null;
+      const results = await resp.json();
+      for (const r of results) {
+        const lat = parseFloat(r.lat);
+        const lon = parseFloat(r.lon);
+        const addr = r.address || {};
+        const county = (addr.county || addr.province || "").toLowerCase();
+        const town = (addr.city || addr.town || addr.village || addr.municipality || "").toLowerCase();
+        if (isInsideCataniaProvince(lat, lon) && (county.includes("catania") || CT_COMUNI.some(c => town.includes(c)))) {
+          const road = addr.road || "";
+          const house = addr.house_number ? " " + addr.house_number : "";
+          const city = addr.city || addr.town || addr.village || "";
+          const cleanLabel = road ? `${road}${house}, ${city}` : r.display_name.split(",").slice(0, 3).join(",");
+          return { lat, lon, label: cleanLabel };
+        }
+      }
+      return null;
+    }
+
+    // Matrice tempi stradali reali tramite OSRM (sensi unici, strade effettive)
+    async function getRoadTimeMatrix(points) {
+      const coords = points.map(p => `${p.lon},${p.lat}`).join(";");
+      const url = `https://router.project-osrm.org/table/v1/driving/${coords}?annotations=duration`;
       try {
         const res = await fetch(url);
         if (res.ok) {
           const data = await res.json();
-          if (data.results && data.results.length > 0) {
-            const r = data.results[0];
-            return { lat: r.position.lat, lon: r.position.lon, label: r.address.freeformAddress || query };
+          if (data.code === "Ok" && data.durations) {
+            return data.durations;
           }
         }
-      } catch (e) {}
-    }
+      } catch (_) {}
 
-    // 2. Fallback Photon / OpenStreetMap bloccato su Italia
-    try {
-      let pUrl = `https://photon.komoot.io/api/?q=${encodeURIComponent(fullQuery + " Italia")}&limit=3`;
-      if (biasLat && biasLon) pUrl += `&lat=${biasLat}&lon=${biasLon}`;
-      const pRes = await fetch(pUrl);
-      if (pRes.ok) {
-        const pData = await pRes.json();
-        const itFeature = (pData.features || []).find(f => (f.properties.countrycode || "").toUpperCase() === "IT");
-        if (itFeature) {
-          return {
-            lat: itFeature.geometry.coordinates[1],
-            lon: itFeature.geometry.coordinates[0],
-            label: query
-          };
+      // Fallback Haversine pesato se OSRM momentaneamente non risponde
+      const n = points.length;
+      const mat = Array.from({ length: n }, () => Array(n).fill(0));
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          if (i === j) continue;
+          const dLat = (points[j].lat - points[i].lat) * 111320;
+          const dLon = (points[j].lon - points[i].lon) * 88000;
+          mat[i][j] = Math.hypot(dLat, dLon);
         }
       }
-    } catch (e) {}
+      return mat;
+    }
 
-    // 3. Secondo fallback Nominatim con countrycodes=it
-    try {
-      const nUrl = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=it&limit=1&q=${encodeURIComponent(fullQuery)}`;
-      const nRes = await fetch(nUrl);
-      if (nRes.ok) {
-        const nData = await nRes.json();
-        if (nData.length > 0) {
-          return { lat: parseFloat(nData[0].lat), lon: parseFloat(nData[0].lon), label: query };
+    // Algoritmo TSP intelligente: distingue percorso chiuso (start == end) da percorso aperto (start -> end)
+    function solveSmartRoute(matrix, hasDistinctEnd) {
+      const n = matrix.length;
+      if (n <= 2) return Array.from({ length: n }, (_, i) => i);
+
+      const startIdx = 0;
+      const endIdx = hasDistinctEnd ? n - 1 : 0;
+      const middleIndices = [];
+      for (let i = 1; i < (hasDistinctEnd ? n - 1 : n); i++) {
+        middleIndices.push(i);
+      }
+
+      if (middleIndices.length === 0) {
+        return hasDistinctEnd ? [0, 1] : [0];
+      }
+
+      // Costruzione iniziale Nearest-Neighbor che tiene conto anche della direzione verso endIdx
+      const unvisited = new Set(middleIndices);
+      const tour = [startIdx];
+      let curr = startIdx;
+
+      while (unvisited.size > 0) {
+        let bestNext = null;
+        let bestScore = Infinity;
+        for (const cand of unvisited) {
+          // Penalizza leggermente i punti che portano lontano dall'arrivo finale quando restano poche tappe
+          const progressWeight = hasDistinctEnd ? (1 - unvisited.size / (middleIndices.length + 1)) * 0.25 : 0;
+          const score = matrix[curr][cand] + progressWeight * matrix[cand][endIdx];
+          if (score < bestScore) {
+            bestScore = score;
+            bestNext = cand;
+          }
         }
+        tour.push(bestNext);
+        unvisited.delete(bestNext);
+        curr = bestNext;
       }
-    } catch (e) {}
 
-    return null;
-  }
-
-  const sleep = ms => new Promise(r => setTimeout(r, ms));
-
-  // --- CALCOLO PERCORSO STRADALE AD ANELLO (PARTENZA = ARRIVO) ---
-  async function optimizeRoute() {
-    const provider = document.getElementById("providerSelect").value;
-    const apiKey = document.getElementById("apiKeyInput").value.trim();
-    const depotText = document.getElementById("depotInput").value.trim();
-    const defaultCity = document.getElementById("defaultCityInput").value.trim();
-    const rawLines = getCleanLines(document.getElementById("addressesInput").value);
-
-    if (!depotText) {
-      alert("Inserisci prima il Punto di Partenza/Rientro nelle Impostazioni.");
-      toggleSettings();
-      return;
-    }
-    if (rawLines.length === 0) return alert("Inserisci almeno un indirizzo da consegnare.");
-    if (rawLines.length > 100) return alert("Massimo 100 pacchi per giro.");
-
-    const btn = document.getElementById("btnOptimize");
-    const progArea = document.getElementById("progressArea");
-    const progBar = document.getElementById("progressBar");
-    const progText = document.getElementById("progressText");
-
-    btn.disabled = true;
-    progArea.classList.remove("hidden");
-    progBar.style.width = "5%";
-    progText.textContent = "Localizzazione punto di partenza/arrivo...";
-
-    // Geocoding deposito (senza bias iniziale)
-    const depotGeo = await geocodeAddress(depotText, provider, apiKey, null, null, defaultCity);
-    if (!depotGeo) {
-      btn.disabled = false;
-      progArea.classList.add("hidden");
-      return alert("Punto di partenza non trovato in Italia. Scrivi via e comune (es. Via Roma 1, Paternò).");
-    }
-
-    const validStops = [];
-    const failedAddresses = [];
-
-    for (let i = 0; i < rawLines.length; i++) {
-      const pct = Math.round(((i + 1) / rawLines.length) * 75);
-      progBar.style.width = `${pct}%`;
-      progText.textContent = `Verifica indirizzo ${i + 1} di ${rawLines.length}...`;
-
-      const geo = await geocodeAddress(rawLines[i], provider, apiKey, depotGeo.lat, depotGeo.lon, defaultCity);
-      if (geo) {
-        validStops.push({ original: rawLines[i], ...geo });
-      } else {
-        failedAddresses.push(rawLines[i]);
+      if (hasDistinctEnd) {
+        tour.push(endIdx);
       }
-      // Pausa breve anti-blocco API
-      await sleep(provider === "tomtom" && apiKey ? 90 : 250);
-    }
 
-    if (validStops.length === 0) {
-      btn.disabled = false;
-      progArea.classList.add("hidden");
-      return alert("Nessun indirizzo trovato. Controlla che ci sia il nome della via e il comune.");
-    }
-
-    progBar.style.width = "85%";
-    progText.textContent = "Calcolo sequenza su strade reali (anello chiuso)...";
-
-    // Tutti i punti: indice 0 = Deposito (Partenza & Rientro), 1..N = Pacchi
-    const allPoints = [{ original: depotText, ...depotGeo }, ...validStops];
-    let orderedIndices = [];
-    let totalMeters = 0;
-    let totalSeconds = 0;
-
-    // Usa OSRM Trip API su rete stradale reale (source=first, roundtrip=true)
-    const osrmResult = await solveRoadRoundtripOSRM(allPoints);
-    if (osrmResult) {
-      orderedIndices = osrmResult.order;
-      totalMeters = osrmResult.distance;
-      totalSeconds = osrmResult.duration;
-    } else {
-      // Fallback: matrice tempi stradali TomTom o Nearest-Neighbor + 2-opt
-      const fallback = await solveWithMatrixFallback(allPoints, provider, apiKey);
-      orderedIndices = fallback.order;
-      totalMeters = fallback.distance;
-      totalSeconds = fallback.duration;
-    }
-
-    progBar.style.width = "100%";
-
-    // Costruzione lista finale: Partenza -> Tappe -> Rientro
-    const finalStops = orderedIndices.map((ptIdx, seq) => ({
-      seq,
-      isDepot: ptIdx === 0,
-      title: allPoints[ptIdx].original,
-      resolved: allPoints[ptIdx].label,
-      lat: allPoints[ptIdx].lat,
-      lon: allPoints[ptIdx].lon,
-      done: false
-    }));
-
-    // Aggiungi tappa finale di rientro al deposito
-    finalStops.push({
-      seq: finalStops.length,
-      isDepot: true,
-      isReturn: true,
-      title: `Rientro: ${depotText}`,
-      resolved: depotGeo.label,
-      lat: depotGeo.lat,
-      lon: depotGeo.lon,
-      done: false
-    });
-
-    const payload = {
-      stops: finalStops,
-      failed: failedAddresses,
-      km: (totalMeters / 1000).toFixed(1),
-      min: Math.round(totalSeconds / 60)
-    };
-
-    currentStops = finalStops;
-    localStorage.setItem("gr_route_results", JSON.stringify(payload));
-    renderResults(payload);
-
-    btn.disabled = false;
-    setTimeout(() => progArea.classList.add("hidden"), 600);
-  }
-
-  async function solveRoadRoundtripOSRM(points) {
-    if (points.length > 101) return null;
-    try {
-      const coords = points.map(p => `${p.lon},${p.lat}`).join(";");
-      const url = `https://router.project-osrm.org/trip/v1/driving/${coords}?source=first&roundtrip=true&overview=false`;
-      const res = await fetch(url);
-      if (!res.ok) return null;
-      const data = await res.json();
-      if (data.code !== "Ok" || !data.trips || !data.trips[0]) return null;
-
-      // Ricostruisci ordine esatto dei waypoint
-      const wpWithIdx = data.waypoints.map((wp, origIdx) => ({
-        origIdx,
-        tripOrder: wp.waypoint_index
-      }));
-      wpWithIdx.sort((a, b) => a.tripOrder - b.tripOrder);
-
-      return {
-        order: wpWithIdx.map(x => x.origIdx),
-        distance: data.trips[0].distance,
-        duration: data.trips[0].duration
-      };
-    } catch (e) {
-      return null;
-    }
-  }
-
-  async function solveWithMatrixFallback(points, provider, apiKey) {
-    const n = points.length;
-    // Calcola matrice distanze stradali/stimate
-    const distMat = Array.from({ length: n }, () => Array(n).fill(0));
-    for (let i = 0; i < n; i++) {
-      for (let j = 0; j < n; j++) {
-        if (i !== j) distMat[i][j] = haversine(points[i], points[j]) * 1.35;
-      }
-    }
-
-    // Nearest Neighbor partendo da 0
-    const visited = Array(n).fill(false);
-    const tour = [0];
-    visited[0] = true;
-    for (let step = 1; step < n; step++) {
-      const last = tour[tour.length - 1];
-      let best = -1, bestD = Infinity;
-      for (let cand = 1; cand < n; cand++) {
-        if (!visited[cand] && distMat[last][cand] < bestD) {
-          bestD = distMat[last][cand];
-          best = cand;
+      // Ottimizzazione 2-opt sui tempi stradali asimmetrici (sensi unici)
+      function routeCost(seq) {
+        let total = 0;
+        for (let i = 0; i < seq.length - 1; i++) {
+          total += matrix[seq[i]][seq[i + 1]];
         }
+        if (!hasDistinctEnd) {
+          total += matrix[seq[seq.length - 1]][startIdx];
+        }
+        return total;
       }
-      visited[best] = true;
-      tour.push(best);
-    }
 
-    // Ottimizzazione 2-opt ad anello chiuso (ritorno a 0)
-    let improved = true;
-    while (improved) {
-      improved = false;
-      for (let i = 1; i < n - 1; i++) {
-        for (let k = i + 1; k < n; k++) {
-          const prevA = tour[i - 1], a = tour[i];
-          const b = tour[k], nextB = (k + 1 < n) ? tour[k + 1] : 0;
-          const oldCost = distMat[prevA][a] + distMat[b][nextB];
-          const newCost = distMat[prevA][b] + distMat[a][nextB];
-          if (newCost + 1 < oldCost) {
-            const rev = tour.slice(i, k + 1).reverse();
-            tour.splice(i, k - i + 1, ...rev);
-            improved = true;
+      let improved = true;
+      let currentCost = routeCost(tour);
+      const maxInvertIdx = hasDistinctEnd ? tour.length - 2 : tour.length - 1;
+
+      while (improved) {
+        improved = false;
+        for (let i = 1; i < maxInvertIdx; i++) {
+          for (let k = i + 1; k <= maxInvertIdx; k++) {
+            const candidate = [
+              ...tour.slice(0, i),
+              ...tour.slice(i, k + 1).reverse(),
+              ...tour.slice(k + 1)
+            ];
+            const newCost = routeCost(candidate);
+            if (newCost + 1 < currentCost) {
+              tour.splice(0, tour.length, ...candidate);
+              currentCost = newCost;
+              improved = true;
+            }
           }
         }
       }
+
+      return tour;
     }
 
-    let totalD = 0;
-    for (let i = 0; i < tour.length; i++) {
-      const next = (i + 1 < tour.length) ? tour[i + 1] : 0;
-      totalD += distMat[tour[i]][next];
+    async function optimizeRoute() {
+      if (!config.start) {
+        toggleSettings();
+        setStatus("⚠️ Inserisci prima l'indirizzo di <b>Partenza</b> nelle Impostazioni.", "#f59e0b");
+        return;
+      }
+      if (stops.length === 0) {
+        setStatus("⚠️ Aggiungi almeno un pacco prima di ottimizzare.", "#f59e0b");
+        return;
+      }
+
+      setStatus("📍 Verifica coordinate in Provincia di Catania...", "#3b82f6");
+      const unmatchedBox = document.getElementById("unmatchedBox");
+      unmatchedBox.classList.add("hidden");
+
+      const startGeo = await geocodeCatania(config.start);
+      if (!startGeo) {
+        setStatus("❌ Indirizzo di partenza non trovato in Provincia di Catania. Controllalo nelle Impostazioni.", "#ef4444");
+        return;
+      }
+
+      let endGeo = null;
+      const hasDistinctEnd = Boolean(config.end && config.end.toLowerCase() !== config.start.toLowerCase());
+      if (hasDistinctEnd) {
+        endGeo = await geocodeCatania(config.end);
+        if (!endGeo) {
+          setStatus("❌ Indirizzo di arrivo non trovato in Provincia di Catania. Controllalo nelle Impostazioni.", "#ef4444");
+          return;
+        }
+      }
+
+      const validStops = [];
+      const failedStops = [];
+
+      for (let i = 0; i < stops.length; i++) {
+        const s = stops[i];
+        setStatus(`📍 Localizzazione pacco ${i + 1} di ${stops.length}...`, "#3b82f6");
+        if (s.lat && s.lon) {
+          validStops.push(s);
+        } else {
+          const geo = await geocodeCatania(s.raw);
+          if (geo) {
+            s.lat = geo.lat;
+            s.lon = geo.lon;
+            s.label = geo.label;
+            validStops.push(s);
+          } else {
+            failedStops.push(s);
+          }
+          // Rispetta il rate-limit di Nominatim se non si usa TomTom
+          if (!config.tomtomKey) await new Promise(r => setTimeout(r, 950));
+        }
+      }
+
+      if (failedStops.length > 0) {
+        unmatchedBox.innerHTML = `⚠️ <b>${failedStops.length} indirizzi non trovati in Prov. di Catania</b> (lasciati in fondo alla lista, correggi la via o il comune):<br>• ` +
+          failedStops.map(f => f.raw).join("<br>• ");
+        unmatchedBox.classList.remove("hidden");
+      }
+
+      if (validStops.length === 0) {
+        setStatus("❌ Nessun indirizzo valido trovato in Provincia di Catania.", "#ef4444");
+        return;
+      }
+
+      setStatus("🛣️ Calcolo matrice stradale reale (sensi unici e tempi di percorrenza)...", "#3b82f6");
+
+      const points = [
+        { lat: startGeo.lat, lon: startGeo.lon },
+        ...validStops.map(s => ({ lat: s.lat, lon: s.lon })),
+        ...(hasDistinctEnd ? [{ lat: endGeo.lat, lon: endGeo.lon }] : [])
+      ];
+
+      const matrix = await getRoadTimeMatrix(points);
+      const bestOrder = solveSmartRoute(matrix, hasDistinctEnd);
+
+      const orderedStops = [];
+      for (const idx of bestOrder) {
+        if (idx === 0) continue;
+        if (hasDistinctEnd && idx === points.length - 1) continue;
+        orderedStops.push(validStops[idx - 1]);
+      }
+
+      stops = [...orderedStops, ...failedStops];
+      saveStops();
+      buildGoogleMapsButtons(startGeo, orderedStops, hasDistinctEnd ? endGeo : startGeo);
+
+      const modeText = hasDistinctEnd
+        ? `Percorso lineare da <b>${startGeo.label}</b> a <b>${endGeo.label}</b>`
+        : `Giro ad anello con partenza e rientro a <b>${startGeo.label}</b>`;
+
+      setStatus(`✅ Giro ottimizzato su strade reali! ${modeText}.`, "#10b981");
     }
-    return { order: tour, distance: totalD, duration: totalD / 8.3 };
-  }
 
-  function haversine(a, b) {
-    const R = 6371000;
-    const toRad = d => d * Math.PI / 180;
-    const dLat = toRad(b.lat - a.lat);
-    const dLon = toRad(b.lon - a.lon);
-    const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLon / 2) ** 2;
-    return 2 * R * Math.asin(Math.sqrt(h));
-  }
+    function buildGoogleMapsButtons(origin, orderedStops, finalDest) {
+      const box = document.getElementById("gmapsBlocks");
+      if (!orderedStops.length) { box.classList.add("hidden"); return; }
 
-  // --- RENDER & APPLE MAPPE ---
-  function renderResults(payload) {
-    const card = document.getElementById("resultsCard");
-    card.classList.remove("hidden");
+      // Google Maps URL supporta max ~9 waypoint per link
+      const chunkSize = 8;
+      let html = `<div style="font-size:13px;font-weight:700;margin-bottom:8px;color:#93c5fd;">🗺️ Avvia Navigazione su Google Maps:</div>`;
 
-    const deliveryCount = payload.stops.filter(s => !s.isDepot).length;
-    document.getElementById("statStops").textContent = deliveryCount;
-    document.getElementById("statDist").textContent = `${payload.km} km`;
-    document.getElementById("statTime").textContent = `${payload.min} min`;
+      for (let i = 0; i < orderedStops.length; i += chunkSize) {
+        const chunk = orderedStops.slice(i, i + chunkSize);
+        const isFirst = i === 0;
+        const isLast = i + chunkSize >= orderedStops.length;
 
-    const warnBox = document.getElementById("notFoundBox");
-    if (payload.failed && payload.failed.length > 0) {
-      warnBox.classList.remove("hidden");
-      warnBox.innerHTML = `<strong>Non trovati in Italia (${payload.failed.length}):</strong><br>` + payload.failed.join("<br>");
-    } else {
-      warnBox.classList.add("hidden");
+        const blockOrigin = isFirst
+          ? `${origin.lat},${origin.lon}`
+          : `${orderedStops[i - 1].lat},${orderedStops[i - 1].lon}`;
+
+        const blockDest = isLast
+          ? `${finalDest.lat},${finalDest.lon}`
+          : `${chunk[chunk.length - 1].lat},${chunk[chunk.length - 1].lon}`;
+
+        const waypointsList = isLast ? chunk : chunk.slice(0, -1);
+        const waypointsParam = waypointsList.map(w => `${w.lat},${w.lon}`).join("|");
+
+        let gmapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(blockOrigin)}&destination=${encodeURIComponent(blockDest)}&travelmode=driving`;
+        if (waypointsParam) {
+          gmapsUrl += `&waypoints=${encodeURIComponent(waypointsParam)}`;
+        }
+
+        const label = orderedStops.length <= chunkSize
+          ? `🚀 Apri Tutto il Giro su Google Maps (${orderedStops.length} tappe)`
+          : `🚀 Blocco ${Math.floor(i / chunkSize) + 1}: Tappe ${i + 1} – ${i + chunk.length}`;
+
+        html += `<a href="${gmapsUrl}" target="_blank" class="btn btn-primary btn-full" style="text-decoration:none;margin-bottom:6px;">${label}</a>`;
+      }
+
+      box.innerHTML = html;
+      box.classList.remove("hidden");
     }
 
-    const list = document.getElementById("stopsList");
-    list.innerHTML = "";
+    function toggleDone(id) {
+      const s = stops.find(x => x.id === id);
+      if (s) s.done = !s.done;
+      saveStops();
+    }
 
-    payload.stops.forEach((stop, idx) => {
-      const div = document.createElement("div");
-      div.className = `stop-item ${stop.done ? "done" : ""} ${stop.isDepot ? "depot" : ""}`;
-      const badgeLabel = stop.isDepot ? (stop.isReturn ? "ARR" : "PAR") : idx;
+    function removeStop(id) {
+      stops = stops.filter(x => x.id !== id);
+      saveStops();
+    }
 
-      div.innerHTML = `
-        <div class="stop-num">${badgeLabel}</div>
-        <div class="stop-body">
-          <div class="stop-addr">${escapeHtml(stop.title)}</div>
-          <div class="stop-sub">${escapeHtml(stop.resolved)}</div>
-        </div>
-        <div class="stop-actions">
-          <button class="btn btn-primary btn-sm" onclick="openAppleMaps(${idx})">Apple Mappe</button>
-          ${!stop.isDepot ? `<button class="btn btn-sm" onclick="toggleDone(${idx})">${stop.done ? "Ripristina" : "Consegnato"}</button>` : ""}
-        </div>
-      `;
-      list.appendChild(div);
-    });
-  }
+    function clearAll() {
+      if (!confirm("Vuoi cancellare tutti i pacchi dalla lista?")) return;
+      stops = [];
+      document.getElementById("gmapsBlocks").classList.add("hidden");
+      document.getElementById("unmatchedBox").classList.add("hidden");
+      saveStops();
+      setStatus("🗑️ Lista svuotata.", "#9ca3af");
+    }
 
-  function openAppleMaps(idx) {
-    const stop = currentStops[idx];
-    if (!stop) return;
-    // Apre direttamente Apple Mappe su iPhone con coordinate esatte e nome via
-    const url = `https://maps.apple.com/?daddr=${stop.lat},${stop.lon}&q=${encodeURIComponent(stop.title)}&dirflg=d`;
-    window.location.href = url;
-  }
+    function renderStops() {
+      document.getElementById("countBadge").textContent = `${stops.length} / 100`;
+      const container = document.getElementById("stopsList");
+      if (!stops.length) {
+        container.innerHTML = `<div style="text-align:center;color:var(--muted);padding:20px;font-size:13px;">Nessun pacco in lista. Scansiona un'etichetta o incolla gli indirizzi.</div>`;
+        return;
+      }
 
-  function openNextAppleMaps() {
-    const nextIdx = currentStops.findIndex((s, i) => i > 0 && !s.done);
-    if (nextIdx !== -1) openAppleMaps(nextIdx);
-    else alert("Tutte le consegne sono completate!");
-  }
+      container.innerHTML = stops.map((s, idx) => {
+        const singleNavUrl = s.lat && s.lon
+          ? `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}&travelmode=driving`
+          : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.raw)}`;
 
-  function toggleDone(idx) {
-    currentStops[idx].done = !currentStops[idx].done;
-    const saved = JSON.parse(localStorage.getItem("gr_route_results") || "{}");
-    saved.stops = currentStops;
-    localStorage.setItem("gr_route_results", JSON.stringify(saved));
-    renderResults(saved);
-  }
+        return `
+          <div class="stop-item ${s.done ? "done" : ""}">
+            <div class="stop-num">${idx + 1}</div>
+            <div class="stop-info" onclick="toggleDone(${s.id})">
+              <div class="stop-title">${s.label || s.raw}</div>
+              <div class="stop-meta">${s.lat ? `✅ Verificato CT (${s.raw})` : `⏳ Da verificare: ${s.raw}`}</div>
+            </div>
+            <a href="${singleNavUrl}" target="_blank" class="btn btn-sm btn-primary" style="text-decoration:none;">Naviga</a>
+            <button class="btn btn-sm btn-danger" onclick="removeStop(${s.id})">✕</button>
+          </div>
+        `;
+      }).join("");
+    }
 
-  function escapeHtml(str) {
-    return (str || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-  }
-</script>
+    init();
+  </script>
 </body>
 </html>
