@@ -19,6 +19,7 @@
       --accent2: #10b981;
       --warn: #f59e0b;
       --danger: #ef4444;
+      --purple: #8b5cf6;
       --border: #374151;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -27,13 +28,13 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 90px;
+      padding-bottom: 95px;
     }
     header {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(11, 17, 32, 0.95);
+      background: rgba(11, 17, 32, 0.96);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       padding: 12px 16px;
@@ -43,19 +44,19 @@
     }
     header h1 { margin: 0; font-size: 18px; font-weight: 800; }
     header .sub { font-size: 11px; color: var(--accent2); font-weight: 600; }
-    .container { padding: 14px; max-width: 680px; margin: 0 auto; }
+    .container { padding: 12px; max-width: 680px; margin: 0 auto; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 14px;
+      padding: 13px;
+      margin-bottom: 12px;
     }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .btn {
       border: none;
       border-radius: 10px;
-      padding: 11px 14px;
+      padding: 11px 13px;
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
@@ -66,12 +67,14 @@
       color: #fff;
       background: var(--card2);
       border: 1px solid var(--border);
+      text-decoration: none;
     }
     .btn:active { transform: scale(0.98); }
     .btn-primary { background: var(--accent); border-color: var(--accent); }
     .btn-green { background: var(--accent2); border-color: var(--accent2); color: #052e16; }
     .btn-warn { background: var(--warn); border-color: var(--warn); color: #1f2937; }
     .btn-danger { background: var(--danger); border-color: var(--danger); }
+    .btn-purple { background: var(--purple); border-color: var(--purple); }
     .btn-full { width: 100%; }
     .btn-sm { padding: 7px 10px; font-size: 12px; }
     label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
@@ -86,7 +89,7 @@
       margin-bottom: 10px;
       font-family: inherit;
     }
-    textarea { min-height: 95px; resize: vertical; }
+    textarea { min-height: 85px; resize: vertical; }
     .badge {
       display: inline-block;
       padding: 3px 8px;
@@ -96,6 +99,20 @@
       background: #1e293b;
       color: #93c5fd;
     }
+    .type-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      margin-right: 6px;
+    }
+    .t-pacco { background: rgba(59, 130, 246, 0.22); color: #93c5fd; border: 1px solid #3b82f6; }
+    .t-raccomandata { background: rgba(245, 158, 11, 0.22); color: #fcd34d; border: 1px solid #f59e0b; }
+    .t-prioritario { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid #10b981; }
+
     .stop-item {
       background: #0f172a;
       border: 1px solid var(--border);
@@ -105,7 +122,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
     .stop-item.done { opacity: 0.45; text-decoration: line-through; }
     .stop-num {
@@ -122,7 +139,7 @@
     }
     .stop-info { flex: 1; min-width: 0; }
     .stop-title { font-size: 14px; font-weight: 700; word-break: break-word; }
-    .stop-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .stop-meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
     .status-bar {
       font-size: 13px;
       padding: 10px 12px;
@@ -147,13 +164,55 @@
       font-size: 12px;
       margin-bottom: 10px;
     }
+    .product-prompt {
+      background: #0f172a;
+      border: 2px solid var(--accent2);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .prod-btn {
+      padding: 12px 6px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: #fff;
+    }
+    .prod-btn.pacco { background: #1d4ed8; border-color: #60a5fa; }
+    .prod-btn.raccomandata { background: #b45309; border-color: #fbbf24; }
+    .prod-btn.prioritario { background: #047857; border-color: #34d399; }
+    .prod-btn:active { transform: scale(0.96); }
+    .filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .filter-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #0f172a;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .filter-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
   </style>
 </head>
 <body>
   <header>
     <div>
       <h1>GiroRapido 100</h1>
-      <div class="sub">Prov. Catania • Percorso Stradale Reale • Google Maps</div>
+      <div class="sub">Prov. Catania • Scansione Rapida • Google Maps</div>
     </div>
     <button class="btn btn-sm" onclick="toggleSettings()">⚙️ Impostazioni</button>
   </header>
@@ -168,63 +227,109 @@
         <button class="btn btn-sm" onclick="toggleSettings()">Chiudi</button>
       </div>
 
-      <label>📍 Indirizzo di PARTENZA (es. Centro Postale / Deposito / Casa)</label>
+      <label>📍 Indirizzo di PARTENZA</label>
       <input id="startInput" type="text" placeholder="Es. Via Vittorio Emanuele 100, Adrano" />
 
-      <label>🏁 Indirizzo di ARRIVO (lascia vuoto per tornare alla Partenza)</label>
-      <input id="endInput" type="text" placeholder="Es. Lascia vuoto per giro ad anello, oppure inserisci arrivo" />
+      <label>🏁 Indirizzo di ARRIVO (vuoto = rientro alla Partenza)</label>
+      <input id="endInput" type="text" placeholder="Lascia vuoto per giro ad anello o inserisci arrivo" />
 
       <label>🏘️ Comune predefinito (se manca sull'etichetta)</label>
       <input id="defaultCityInput" type="text" placeholder="Es. Adrano" value="Adrano" />
 
-      <label>🔑 TomTom API Key (opzionale - migliora ricerca numeri civici)</label>
-      <input id="tomtomKeyInput" type="password" placeholder="Opzionale: incolla chiave TomTom se ce l'hai" />
+      <label>🔑 TomTom API Key (opzionale)</label>
+      <input id="tomtomKeyInput" type="password" placeholder="Opzionale" />
 
       <button class="btn btn-green btn-full" onclick="saveSettings()">💾 Salva Impostazioni</button>
     </div>
 
-    <!-- INSERIMENTO PACCHI -->
+    <!-- INSERIMENTO RAPIDO PACCHI -->
     <div class="card">
       <div class="pill-tabs">
-        <button id="tabScan" class="btn active" onclick="switchTab('scan')">📷 Scansiona Etichetta</button>
-        <button id="tabBulk" class="btn" onclick="switchTab('bulk')">📋 Incolla Lista</button>
+        <button id="tabScan" class="btn active" onclick="switchTab('scan')">📸 Scansione / Rapido</button>
+        <button id="tabBulk" class="btn" onclick="switchTab('bulk')">📋 Lista Multipla</button>
       </div>
 
-      <!-- TAB SCANSIONE -->
       <div id="panelScan">
         <input type="file" id="cameraInput" accept="image/*" capture="environment" onchange="handleCameraCapture(event)" />
-        <button class="btn btn-primary btn-full" style="padding:15px;font-size:16px;" onclick="document.getElementById('cameraInput').click()">
-          📸 Scatta Foto Etichetta Pacco
+        <button class="btn btn-primary btn-full" style="padding:14px;font-size:16px;" onclick="document.getElementById('cameraInput').click()">
+          📸 Scatta Foto Etichetta
         </button>
+
         <div style="margin-top:10px;">
-          <label>Oppure scrivi/correggi indirizzo singolo:</label>
+          <label>Indirizzo (premi Invio per scegliere subito il prodotto):</label>
           <div class="row">
-            <input id="singleAddrInput" type="text" style="flex:1;margin:0;" placeholder="Es. Via Roma 45, Biancavilla" />
-            <button class="btn btn-green" onclick="addSingleAddress()">+ Aggiungi</button>
+            <input
+              id="singleAddrInput"
+              type="text"
+              style="flex:1;margin:0;"
+              placeholder="Es. Via Roma 45, Biancavilla"
+              onkeydown="if(event.key==='Enter'){event.preventDefault();promptProductForAddress();}"
+            />
+            <button class="btn btn-green" onclick="promptProductForAddress()">Avanti →</button>
           </div>
+        </div>
+
+        <!-- RICHIESTA TIPOLOGIA PRODOTTO DOPO AVER PRESO LA VIA -->
+        <div id="productPromptBox" class="product-prompt hidden">
+          <div style="font-size:12px;color:#9ca3af;">Via acquisita:</div>
+          <div id="pendingAddrText" style="font-size:15px;font-weight:800;color:#fff;margin:2px 0 6px;"></div>
+          <div style="font-size:13px;font-weight:700;color:#6ee7b7;">Che tipologia di prodotto è?</div>
+          <div class="product-grid">
+            <button class="prod-btn pacco" onclick="confirmAddWithProduct('Pacco')">
+              <span>📦</span>
+              <span>Pacco</span>
+            </button>
+            <button class="prod-btn raccomandata" onclick="confirmAddWithProduct('Raccomandata')">
+              <span>✉️</span>
+              <span>Raccomandata</span>
+            </button>
+            <button class="prod-btn prioritario" onclick="confirmAddWithProduct('Prioritario')">
+              <span>⚡</span>
+              <span>Prioritario</span>
+            </button>
+          </div>
+          <button class="btn btn-sm btn-full" style="margin-top:8px;" onclick="cancelPendingAddress()">Annulla</button>
         </div>
       </div>
 
-      <!-- TAB LISTA -->
       <div id="panelBulk" class="hidden">
+        <label>Tipologia per l'importazione multipla:</label>
+        <select id="bulkProductSelect">
+          <option value="Pacco">📦 Pacco</option>
+          <option value="Raccomandata">✉️ Raccomandata</option>
+          <option value="Prioritario">⚡ Prioritario</option>
+        </select>
+
         <label>Incolla fino a 100 indirizzi (uno per riga):</label>
         <textarea id="bulkTextarea" placeholder="Via Garibaldi 12, Adrano&#10;Via Etna 88, Paternò&#10;Corso Italia 34, Biancavilla"></textarea>
-        <button class="btn btn-primary btn-full" onclick="addBulkAddresses()">➕ Importa Indirizzi nella Lista</button>
+        <button class="btn btn-primary btn-full" onclick="addBulkAddresses()">➕ Importa Subito nella Lista</button>
       </div>
     </div>
 
-    <!-- CONTROLLI LISTA & OTTIMIZZAZIONE -->
+    <!-- CONTROLLI LISTA, MAPPA TUTTI I PUNTI & OTTIMIZZAZIONE -->
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <div>
-          <strong>📦 Fermate in lista: <span id="countBadge" class="badge">0 / 100</span></strong>
+          <strong>📦 Fermate: <span id="countBadge" class="badge">0 / 100</span></strong>
         </div>
         <button class="btn btn-danger btn-sm" onclick="clearAll()">🗑️ Svuota</button>
       </div>
 
-      <button class="btn btn-green btn-full" style="padding:14px;font-size:16px;margin-bottom:10px;" onclick="optimizeRoute()">
-        🧭 Calcola Ordine Stradale Intelligente
-      </button>
+      <div class="row" style="margin-bottom:10px;">
+        <button class="btn btn-green" style="flex:1;padding:13px;font-size:15px;" onclick="optimizeRoute()">
+          🧭 Ottimizza Giro
+        </button>
+        <button id="btnAllPointsMap" class="btn btn-purple" style="flex:1;padding:13px;font-size:15px;" onclick="openAllPointsOnGoogleMaps()">
+          🗺️ Tutti i Punti su Maps
+        </button>
+      </div>
+
+      <div class="filter-row">
+        <button class="filter-chip active" data-filter="ALL" onclick="setFilter('ALL')">Tutti</button>
+        <button class="filter-chip" data-filter="Pacco" onclick="setFilter('Pacco')">📦 Pacchi</button>
+        <button class="filter-chip" data-filter="Raccomandata" onclick="setFilter('Raccomandata')">✉️ Raccomandate</button>
+        <button class="filter-chip" data-filter="Prioritario" onclick="setFilter('Prioritario')">⚡ Prioritari</button>
+      </div>
 
       <div id="gmapsBlocks" class="hidden" style="margin-bottom:12px;"></div>
       <div id="unmatchedBox" class="warn-box hidden"></div>
@@ -233,7 +338,6 @@
   </div>
 
   <script>
-    // Limiti geografici stretti Provincia di Catania
     const CT_BOUNDS = {
       minLat: 37.05,
       maxLat: 37.95,
@@ -257,6 +361,8 @@
 
     let stops = JSON.parse(localStorage.getItem("gr100_stops") || "[]");
     let config = JSON.parse(localStorage.getItem("gr100_config") || '{"start":"","end":"","defaultCity":"Adrano","tomtomKey":""}');
+    let pendingRawAddress = "";
+    let activeFilter = "ALL";
 
     function init() {
       document.getElementById("startInput").value = config.start || "";
@@ -295,6 +401,14 @@
       document.getElementById("panelBulk").classList.toggle("hidden", tab !== "bulk");
     }
 
+    function setFilter(filterVal) {
+      activeFilter = filterVal;
+      document.querySelectorAll(".filter-chip").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.filter === filterVal);
+      });
+      renderStops();
+    }
+
     function saveStops() {
       localStorage.setItem("gr100_stops", JSON.stringify(stops));
       renderStops();
@@ -314,45 +428,77 @@
       return clean;
     }
 
-    function addSingleAddress() {
+    function promptProductForAddress() {
       const inp = document.getElementById("singleAddrInput");
       const val = inp.value.trim();
       if (!val) return;
       if (stops.length >= 100) { alert("Limite massimo 100 pacchi raggiunto."); return; }
-      stops.push({ id: Date.now() + Math.random(), raw: normalizeAddress(val), lat: null, lon: null, label: "", done: false });
-      inp.value = "";
+      pendingRawAddress = normalizeAddress(val);
+      document.getElementById("pendingAddrText").textContent = pendingRawAddress;
+      document.getElementById("productPromptBox").classList.remove("hidden");
+    }
+
+    function cancelPendingAddress() {
+      pendingRawAddress = "";
+      document.getElementById("productPromptBox").classList.add("hidden");
+    }
+
+    function confirmAddWithProduct(productType) {
+      if (!pendingRawAddress) return;
+      stops.push({
+        id: Date.now() + Math.random(),
+        raw: pendingRawAddress,
+        product: productType,
+        lat: null,
+        lon: null,
+        label: "",
+        done: false
+      });
+      document.getElementById("singleAddrInput").value = "";
+      pendingRawAddress = "";
+      document.getElementById("productPromptBox").classList.add("hidden");
       saveStops();
-      setStatus("➕ Indirizzo aggiunto.", "#10b981");
+      setStatus(`✅ Aggiunto <b>${productType}</b> per <b>${stops[stops.length - 1].raw}</b>.`, "#10b981");
     }
 
     function addBulkAddresses() {
       const ta = document.getElementById("bulkTextarea");
+      const prodType = document.getElementById("bulkProductSelect").value || "Pacco";
       const lines = ta.value.split(/\n+/).map(l => l.trim()).filter(Boolean);
       if (!lines.length) return;
       let added = 0;
       for (const line of lines) {
         if (stops.length >= 100) break;
-        stops.push({ id: Date.now() + Math.random(), raw: normalizeAddress(line), lat: null, lon: null, label: "", done: false });
+        stops.push({
+          id: Date.now() + Math.random(),
+          raw: normalizeAddress(line),
+          product: prodType,
+          lat: null,
+          lon: null,
+          label: "",
+          done: false
+        });
         added++;
       }
       ta.value = "";
       saveStops();
-      setStatus(`✅ Importati ${added} indirizzi.`, "#10b981");
+      setStatus(`✅ Importati ${added} elementi (${prodType}).`, "#10b981");
     }
 
     async function handleCameraCapture(e) {
       const file = e.target.files[0];
       if (!file) return;
-      setStatus("🔍 Lettura etichetta pacco con fotocamera in corso...", "#f59e0b");
+      setStatus("🔍 Lettura etichetta con fotocamera in corso...", "#f59e0b");
       try {
         const res = await Tesseract.recognize(file, "ita");
         const text = res.data.text || "";
         const extracted = extractAddressFromOCR(text);
         if (extracted) {
           document.getElementById("singleAddrInput").value = extracted;
-          setStatus(`📷 Indirizzo rilevato: <b>${extracted}</b>. Controlla e premi "+ Aggiungi".`, "#10b981");
+          promptProductForAddress();
+          setStatus(`📷 Via letta: <b>${extracted}</b>. Seleziona ora se è Pacco, Raccomandata o Prioritario.`, "#10b981");
         } else {
-          setStatus("⚠️ Non ho letto chiaramente la via. Scrivila manualmente qui sotto.", "#ef4444");
+          setStatus("⚠️ Non ho letto chiaramente la via. Inseriscila manualmente qui sotto.", "#ef4444");
         }
       } catch (err) {
         setStatus("❌ Errore lettura foto: " + err.message, "#ef4444");
@@ -370,17 +516,13 @@
       return lines[0] || "";
     }
 
-    function isInsideCataniaProvince(lat, lon, displayText = "") {
-      if (lat < CT_BOUNDS.minLat || lat > CT_BOUNDS.maxLat || lon < CT_BOUNDS.minLon || lon > CT_BOUNDS.maxLon) {
-        return false;
-      }
-      return true;
+    function isInsideCataniaProvince(lat, lon) {
+      return lat >= CT_BOUNDS.minLat && lat <= CT_BOUNDS.maxLat && lon >= CT_BOUNDS.minLon && lon <= CT_BOUNDS.maxLon;
     }
 
     async function geocodeCatania(query) {
       const fullQuery = normalizeAddress(query);
 
-      // 1. Se presente chiave TomTom, prova prima TomTom con bias su Catania
       if (config.tomtomKey) {
         try {
           const urlTT = `https://api.tomtom.com/search/2/geocode/${encodeURIComponent(fullQuery)}.json?key=${encodeURIComponent(config.tomtomKey)}&countrySet=IT&lat=37.5079&lon=15.0830&radius=55000&limit=3`;
@@ -401,7 +543,6 @@
         } catch (_) {}
       }
 
-      // 2. Geocodifica gratuita Nominatim (OpenStreetMap) bloccata sul rettangolo Provincia di Catania
       const viewbox = `${CT_BOUNDS.minLon},${CT_BOUNDS.maxLat},${CT_BOUNDS.maxLon},${CT_BOUNDS.minLat}`;
       const urlNom = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&bounded=1&viewbox=${viewbox}&countrycodes=it&q=${encodeURIComponent(fullQuery)}`;
       const resp = await fetch(urlNom, { headers: { "Accept-Language": "it" } });
@@ -424,7 +565,6 @@
       return null;
     }
 
-    // Matrice tempi stradali reali tramite OSRM (sensi unici, strade effettive)
     async function getRoadTimeMatrix(points) {
       const coords = points.map(p => `${p.lon},${p.lat}`).join(";");
       const url = `https://router.project-osrm.org/table/v1/driving/${coords}?annotations=duration`;
@@ -438,7 +578,6 @@
         }
       } catch (_) {}
 
-      // Fallback Haversine pesato se OSRM momentaneamente non risponde
       const n = points.length;
       const mat = Array.from({ length: n }, () => Array(n).fill(0));
       for (let i = 0; i < n; i++) {
@@ -452,7 +591,6 @@
       return mat;
     }
 
-    // Algoritmo TSP intelligente: distingue percorso chiuso (start == end) da percorso aperto (start -> end)
     function solveSmartRoute(matrix, hasDistinctEnd) {
       const n = matrix.length;
       if (n <= 2) return Array.from({ length: n }, (_, i) => i);
@@ -468,7 +606,6 @@
         return hasDistinctEnd ? [0, 1] : [0];
       }
 
-      // Costruzione iniziale Nearest-Neighbor che tiene conto anche della direzione verso endIdx
       const unvisited = new Set(middleIndices);
       const tour = [startIdx];
       let curr = startIdx;
@@ -477,7 +614,6 @@
         let bestNext = null;
         let bestScore = Infinity;
         for (const cand of unvisited) {
-          // Penalizza leggermente i punti che portano lontano dall'arrivo finale quando restano poche tappe
           const progressWeight = hasDistinctEnd ? (1 - unvisited.size / (middleIndices.length + 1)) * 0.25 : 0;
           const score = matrix[curr][cand] + progressWeight * matrix[cand][endIdx];
           if (score < bestScore) {
@@ -494,7 +630,6 @@
         tour.push(endIdx);
       }
 
-      // Ottimizzazione 2-opt sui tempi stradali asimmetrici (sensi unici)
       function routeCost(seq) {
         let total = 0;
         for (let i = 0; i < seq.length - 1; i++) {
@@ -532,6 +667,69 @@
       return tour;
     }
 
+    async function geocodeAllStopsIfNeeded() {
+      const validStops = [];
+      const failedStops = [];
+
+      for (let i = 0; i < stops.length; i++) {
+        const s = stops[i];
+        setStatus(`📍 Localizzazione ${i + 1} di ${stops.length}...`, "#3b82f6");
+        if (s.lat && s.lon) {
+          validStops.push(s);
+        } else {
+          const geo = await geocodeCatania(s.raw);
+          if (geo) {
+            s.lat = geo.lat;
+            s.lon = geo.lon;
+            s.label = geo.label;
+            validStops.push(s);
+          } else {
+            failedStops.push(s);
+          }
+          if (!config.tomtomKey) await new Promise(r => setTimeout(r, 950));
+        }
+      }
+      return { validStops, failedStops };
+    }
+
+    async function openAllPointsOnGoogleMaps() {
+      if (stops.length === 0) {
+        setStatus("⚠️ Aggiungi almeno un indirizzo per visualizzarlo su Google Maps.", "#f59e0b");
+        return;
+      }
+
+      const { validStops, failedStops } = await geocodeAllStopsIfNeeded();
+      saveStops();
+
+      if (failedStops.length > 0) {
+        const box = document.getElementById("unmatchedBox");
+        box.innerHTML = `⚠️ <b>${failedStops.length} indirizzi non trovati in Prov. di Catania</b>:<br>• ` +
+          failedStops.map(f => f.raw).join("<br>• ");
+        box.classList.remove("hidden");
+      }
+
+      if (validStops.length === 0) {
+        setStatus("❌ Nessun indirizzo valido trovato in Provincia di Catania.", "#ef4444");
+        return;
+      }
+
+      if (validStops.length === 1) {
+        const p = validStops[0];
+        window.open(`https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}`, "_blank");
+        setStatus(`🗺️ Aperti ${validStops.length} punto su Google Maps.`, "#8b5cf6");
+        return;
+      }
+
+      const origin = `${validStops[0].lat},${validStops[0].lon}`;
+      const dest = `${validStops[validStops.length - 1].lat},${validStops[validStops.length - 1].lon}`;
+      const mid = validStops.slice(1, -1).map(p => `${p.lat},${p.lon}`).join("|");
+      let url = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(dest)}&travelmode=driving`;
+      if (mid) url += `&waypoints=${encodeURIComponent(mid)}`;
+
+      window.open(url, "_blank");
+      setStatus(`🗺️ Visualizzazione ${validStops.length} punti su Google Maps avviata.`, "#8b5cf6");
+    }
+
     async function optimizeRoute() {
       if (!config.start) {
         toggleSettings();
@@ -563,31 +761,10 @@
         }
       }
 
-      const validStops = [];
-      const failedStops = [];
-
-      for (let i = 0; i < stops.length; i++) {
-        const s = stops[i];
-        setStatus(`📍 Localizzazione pacco ${i + 1} di ${stops.length}...`, "#3b82f6");
-        if (s.lat && s.lon) {
-          validStops.push(s);
-        } else {
-          const geo = await geocodeCatania(s.raw);
-          if (geo) {
-            s.lat = geo.lat;
-            s.lon = geo.lon;
-            s.label = geo.label;
-            validStops.push(s);
-          } else {
-            failedStops.push(s);
-          }
-          // Rispetta il rate-limit di Nominatim se non si usa TomTom
-          if (!config.tomtomKey) await new Promise(r => setTimeout(r, 950));
-        }
-      }
+      const { validStops, failedStops } = await geocodeAllStopsIfNeeded();
 
       if (failedStops.length > 0) {
-        unmatchedBox.innerHTML = `⚠️ <b>${failedStops.length} indirizzi non trovati in Prov. di Catania</b> (lasciati in fondo alla lista, correggi la via o il comune):<br>• ` +
+        unmatchedBox.innerHTML = `⚠️ <b>${failedStops.length} indirizzi non trovati in Prov. di Catania</b> (lasciati in fondo alla lista):<br>• ` +
           failedStops.map(f => f.raw).join("<br>• ");
         unmatchedBox.classList.remove("hidden");
       }
@@ -630,7 +807,6 @@
       const box = document.getElementById("gmapsBlocks");
       if (!orderedStops.length) { box.classList.add("hidden"); return; }
 
-      // Google Maps URL supporta max ~9 waypoint per link
       const chunkSize = 8;
       let html = `<div style="font-size:13px;font-weight:700;margin-bottom:8px;color:#93c5fd;">🗺️ Avvia Navigazione su Google Maps:</div>`;
 
@@ -659,11 +835,18 @@
           ? `🚀 Apri Tutto il Giro su Google Maps (${orderedStops.length} tappe)`
           : `🚀 Blocco ${Math.floor(i / chunkSize) + 1}: Tappe ${i + 1} – ${i + chunk.length}`;
 
-        html += `<a href="${gmapsUrl}" target="_blank" class="btn btn-primary btn-full" style="text-decoration:none;margin-bottom:6px;">${label}</a>`;
+        html += `<a href="${gmapsUrl}" target="_blank" class="btn btn-primary btn-full" style="margin-bottom:6px;">${label}</a>`;
       }
 
       box.innerHTML = html;
       box.classList.remove("hidden");
+    }
+
+    function getProductBadge(product) {
+      const p = product || "Pacco";
+      if (p === "Raccomandata") return `<span class="type-pill t-raccomandata">✉️ Raccomandata</span>`;
+      if (p === "Prioritario") return `<span class="type-pill t-prioritario">⚡ Prioritario</span>`;
+      return `<span class="type-pill t-pacco">📦 Pacco</span>`;
     }
 
     function toggleDone(id) {
@@ -689,24 +872,28 @@
     function renderStops() {
       document.getElementById("countBadge").textContent = `${stops.length} / 100`;
       const container = document.getElementById("stopsList");
-      if (!stops.length) {
-        container.innerHTML = `<div style="text-align:center;color:var(--muted);padding:20px;font-size:13px;">Nessun pacco in lista. Scansiona un'etichetta o incolla gli indirizzi.</div>`;
+      const filtered = stops
+        .map((s, originalIdx) => ({ s, originalIdx }))
+        .filter(({ s }) => activeFilter === "ALL" || (s.product || "Pacco") === activeFilter);
+
+      if (!filtered.length) {
+        container.innerHTML = `<div style="text-align:center;color:var(--muted);padding:20px;font-size:13px;">Nessun elemento nella vista corrente.</div>`;
         return;
       }
 
-      container.innerHTML = stops.map((s, idx) => {
+      container.innerHTML = filtered.map(({ s, originalIdx }) => {
         const singleNavUrl = s.lat && s.lon
           ? `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}&travelmode=driving`
           : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.raw)}`;
 
         return `
           <div class="stop-item ${s.done ? "done" : ""}">
-            <div class="stop-num">${idx + 1}</div>
+            <div class="stop-num">${originalIdx + 1}</div>
             <div class="stop-info" onclick="toggleDone(${s.id})">
-              <div class="stop-title">${s.label || s.raw}</div>
+              <div class="stop-title">${getProductBadge(s.product)}${s.label || s.raw}</div>
               <div class="stop-meta">${s.lat ? `✅ Verificato CT (${s.raw})` : `⏳ Da verificare: ${s.raw}`}</div>
             </div>
-            <a href="${singleNavUrl}" target="_blank" class="btn btn-sm btn-primary" style="text-decoration:none;">Naviga</a>
+            <a href="${singleNavUrl}" target="_blank" class="btn btn-sm btn-primary">Naviga</a>
             <button class="btn btn-sm btn-danger" onclick="removeStop(${s.id})">✕</button>
           </div>
         `;
