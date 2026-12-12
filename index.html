@@ -91,6 +91,20 @@
       margin-bottom: 10px;
       font-family: inherit;
     }
+    input.input-error {
+      border-color: var(--danger) !important;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.35);
+    }
+    .inline-error {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid var(--danger);
+      color: #fecaca;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 6px;
+    }
     textarea { min-height: 85px; resize: vertical; }
     .badge {
       display: inline-block;
@@ -217,6 +231,22 @@
       border-radius: 12px;
       padding: 12px;
       margin-top: 10px;
+    }
+    .mic-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(139, 92, 246, 0.16);
+      border: 1px solid var(--purple);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin: 8px 0;
+    }
+    .mic-status {
+      font-size: 12px;
+      color: #ddd6fe;
+      font-weight: 600;
     }
     .product-grid {
       display: grid;
@@ -375,25 +405,35 @@
         <input type="file" id="fallbackCameraInput" accept="image/*" capture="environment" onchange="handleFallbackPhoto(event)" />
 
         <div style="margin-top:10px;">
-          <label>Indirizzo (parte da Via, Contrada, Piazza, Vico...):</label>
+          <label>Indirizzo completo di numero civico (Via, Contrada, Piazza, Vico...):</label>
           <div class="row">
             <input
               id="singleAddrInput"
               type="text"
               style="flex:1;margin:0;"
               placeholder="Es. Via Circumvallazione 210"
-              onkeydown="if(event.key==='Enter'){event.preventDefault();promptProductForAddress();}"
+              oninput="clearAddressFieldError()"
+              onkeydown="if(event.key==='Enter'){event.preventDefault();validateAndPromptProduct();}"
             />
-            <button class="btn btn-green" onclick="promptProductForAddress()">Avanti →</button>
+            <button id="btnNextAddr" class="btn btn-green" onclick="validateAndPromptProduct()">Avanti →</button>
           </div>
+          <div id="addrFieldError" class="inline-error hidden"></div>
         </div>
 
         <div id="ocrDebugBox" class="ocr-raw hidden"></div>
 
         <div id="productPromptBox" class="product-prompt hidden">
-          <div style="font-size:12px;color:#9ca3af;">Indirizzo acquisito:</div>
+          <div style="font-size:12px;color:#9ca3af;">Indirizzo verificato:</div>
           <div id="pendingAddrText" style="font-size:15px;font-weight:800;color:#fff;margin:2px 0 6px;"></div>
-          <div style="font-size:13px;font-weight:700;color:#6ee7b7;">Che tipologia di prodotto è?</div>
+
+          <div class="mic-banner">
+            <span id="micStatusText" class="mic-status">🎤 Di' "Pacco", "Raccomandata" o "Prioritario"</span>
+            <button id="btnMic" type="button" class="btn btn-purple btn-sm" onclick="startVoiceProductRecognition()">
+              🎤 Apri Microfono
+            </button>
+          </div>
+
+          <div style="font-size:13px;font-weight:700;color:#6ee7b7;">Oppure scegli toccando:</div>
           <div class="product-grid">
             <button class="prod-btn pacco" onclick="confirmAddWithProduct('Pacco')">
               <span>📦</span>
@@ -421,7 +461,7 @@
         </select>
 
         <label>Incolla fino a 100 indirizzi (uno per riga):</label>
-        <textarea id="bulkTextarea" placeholder="Via Vittorio Emanuele 120, Paternò&#10;Contrada Schettino, Paternò&#10;Piazza Indipendenza 1, Paternò&#10;Vico Teatro 5, Paternò"></textarea>
+        <textarea id="bulkTextarea" placeholder="Via Vittorio Emanuele 120, Paternò&#10;Contrada Schettino 14, Paternò&#10;Piazza Indipendenza 1, Paternò&#10;Vico Teatro 5, Paternò"></textarea>
         <button class="btn btn-primary btn-full" onclick="addBulkAddresses()">➕ Importa Subito nella Lista</button>
       </div>
     </div>
@@ -480,10 +520,12 @@
 
     let stops = JSON.parse(localStorage.getItem("gr100_stops") || "[]");
     let config = JSON.parse(localStorage.getItem("gr100_config") || '{"start":"","end":"","defaultCity":"Paternò","tomtomKey":""}');
-    let pendingRawAddress = "";
+    let pendingAddressObj = null;
     let activeFilter = "ALL";
     let videoStream = null;
     let leafletMap = null;
+    let isCheckingAddress = false;
+    let activeSpeechRec = null;
 
     function getTargetCity() {
       return (config.defaultCity || "Paternò").trim();
@@ -510,6 +552,25 @@
       sb.classList.add("show");
     }
 
+    function showAddressFieldError(msg) {
+      const inp = document.getElementById("singleAddrInput");
+      const errBox = document.getElementById("addrFieldError");
+      inp.classList.add("input-error");
+      errBox.textContent = "❌ " + msg;
+      errBox.classList.remove("hidden");
+      alert("⚠️ " + msg + "\n\nCorreggilo qui sotto!");
+      inp.focus();
+      inp.select();
+    }
+
+    function clearAddressFieldError() {
+      const inp = document.getElementById("singleAddrInput");
+      const errBox = document.getElementById("addrFieldError");
+      inp.classList.remove("input-error");
+      errBox.classList.add("hidden");
+      errBox.textContent = "";
+    }
+
     function toggleSettings() {
       document.getElementById("settingsCard").classList.toggle("hidden");
     }
@@ -530,7 +591,10 @@
       document.getElementById("tabBulk").classList.toggle("active", tab === "bulk");
       document.getElementById("panelScan").classList.toggle("hidden", tab !== "scan");
       document.getElementById("panelBulk").classList.toggle("hidden", tab !== "bulk");
-      if (tab !== "scan") closeLiveCamera();
+      if (tab !== "scan") {
+        closeLiveCamera();
+        stopVoiceProductRecognition();
+      }
     }
 
     function setFilter(filterVal) {
@@ -574,42 +638,210 @@
       return clean;
     }
 
-    function promptProductForAddress() {
+    function extractHouseNumber(addrText) {
+      const noCity = addrText.replace(/,\s*[^,]+$/, "");
+      const m = noCity.match(/\b(\d+[a-zA-Z\/-]*)\b/);
+      return m ? m[1].toLowerCase() : "";
+    }
+
+    // --- CONTROLLO IMMEDIATO VIA + NUMERO CIVICO ALL'INSERIMENTO ---
+    async function validateAndPromptProduct() {
+      if (isCheckingAddress) return;
       const inp = document.getElementById("singleAddrInput");
+      const btnNext = document.getElementById("btnNextAddr");
       const val = inp.value.trim();
+
+      clearAddressFieldError();
+
       if (!val) {
-        alert("⚠️ Nessun indirizzo inserito. Inseriscilo di nuovo!");
-        inp.focus();
+        showAddressFieldError("Inserisci una via con il numero civico!");
         return;
       }
-      if (stops.length >= 100) { alert("Limite massimo 100 pacchi raggiunto."); return; }
-      pendingRawAddress = normalizeAddress(val);
-      document.getElementById("pendingAddrText").textContent = pendingRawAddress;
-      document.getElementById("productPromptBox").classList.remove("hidden");
+      if (stops.length >= 100) {
+        alert("Limite massimo 100 pacchi raggiunto.");
+        return;
+      }
+
+      const normalized = normalizeAddress(val);
+      const civico = extractHouseNumber(normalized);
+
+      if (!civico) {
+        showAddressFieldError(`Manca il numero civico in "${val}". Inserisci via e numero civico!`);
+        return;
+      }
+
+      isCheckingAddress = true;
+      btnNext.disabled = true;
+      btnNext.textContent = "Verifica...";
+      setStatus(`🔍 Controllo esistenza di <b>${normalized}</b>...`, "#3b82f6");
+
+      try {
+        const geo = await geocodeStrictWithNumber(normalized, civico);
+        if (!geo) {
+          showAddressFieldError(`Via o numero civico "${val}" non esistente o errato a ${getTargetCity()}.`);
+          setStatus(`❌ Indirizzo non valido: correggi via o numero civico.`, "#ef4444");
+          return;
+        }
+
+        pendingAddressObj = {
+          raw: normalized,
+          lat: geo.lat,
+          lon: geo.lon,
+          label: geo.label
+        };
+
+        document.getElementById("pendingAddrText").textContent = geo.label || normalized;
+        document.getElementById("productPromptBox").classList.remove("hidden");
+        document.getElementById("micStatusText").textContent = `🎤 Premi "Apri Microfono" e di' la tipologia`;
+        setStatus(`✅ Indirizzo confermato: <b>${geo.label || normalized}</b>. Indica la tipologia a voce o con i tasti.`, "#10b981");
+      } finally {
+        isCheckingAddress = false;
+        btnNext.disabled = false;
+        btnNext.textContent = "Avanti →";
+      }
+    }
+
+    async function geocodeStrictWithNumber(fullQuery, expectedCivico) {
+      const city = getTargetCity();
+      const streetPart = extractFromStreetPrefix(fullQuery).replace(/,\s*(patern[oò]|catania|ct)\b.*/i, "").trim();
+      if (!streetPart) return null;
+
+      const viewbox = `${CT_BOUNDS.minLon},${CT_BOUNDS.maxLat},${CT_BOUNDS.maxLon},${CT_BOUNDS.minLat}`;
+      const qString = `${streetPart}, ${city}, CT, Italia`;
+      const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=8&bounded=1&viewbox=${viewbox}&countrycodes=it&q=${encodeURIComponent(qString)}`;
+
+      try {
+        const resp = await fetch(url, { headers: { "Accept-Language": "it" } });
+        if (!resp.ok) return null;
+        const results = await resp.json();
+
+        for (const r of results) {
+          const lat = parseFloat(r.lat);
+          const lon = parseFloat(r.lon);
+          const addr = r.address || {};
+          const town = addr.city || addr.town || addr.village || addr.municipality || "";
+          const foundNum = (addr.house_number || "").toLowerCase().trim();
+
+          if (isInsideCataniaProvince(lat, lon) && matchesTargetCity(town)) {
+            if (!foundNum) {
+              return null;
+            }
+            if (foundNum === expectedCivico || foundNum.startsWith(expectedCivico)) {
+              const road = addr.road || addr.pedestrian || addr.hamlet || r.display_name.split(",")[0];
+              return {
+                lat,
+                lon,
+                label: `${road} ${addr.house_number}, ${city}`
+              };
+            }
+          }
+        }
+      } catch (_) {}
+
+      return null;
+    }
+
+    // --- MICROFONO VOCALE PER SCEGLIERE PACCO / RACCOMANDATA / PRIORITARIO ---
+    function startVoiceProductRecognition() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const statusEl = document.getElementById("micStatusText");
+      const btnMic = document.getElementById("btnMic");
+
+      if (!SpeechRec) {
+        alert("⚠️ Il microfono vocale non è supportato su questo browser/dispositivo. Usa i pulsanti qui sotto!");
+        return;
+      }
+
+      stopVoiceProductRecognition();
+
+      const rec = new SpeechRec();
+      rec.lang = "it-IT";
+      rec.interimResults = false;
+      rec.maxAlternatives = 3;
+      activeSpeechRec = rec;
+
+      btnMic.textContent = "🛑 In ascolto...";
+      statusEl.textContent = "🎤 Sto ascoltando... dì: Pacco, Raccomandata o Prioritario";
+
+      rec.onresult = (event) => {
+        let spoken = "";
+        for (let i = 0; i < event.results.length; i++) {
+          spoken += " " + event.results[i][0].transcript;
+        }
+        spoken = spoken.toLowerCase().trim();
+
+        let detectedType = null;
+        if (spoken.includes("raccomandat")) {
+          detectedType = "Raccomandata";
+        } else if (spoken.includes("prioritari")) {
+          detectedType = "Prioritario";
+        } else if (spoken.includes("pacc")) {
+          detectedType = "Pacco";
+        }
+
+        if (detectedType) {
+          statusEl.textContent = `✅ Riconosciuto "${spoken}" → ${detectedType}`;
+          confirmAddWithProduct(detectedType);
+        } else {
+          statusEl.textContent = `⚠️ Ho sentito "${spoken}". Ripeti: Pacco, Raccomandata o Prioritario`;
+          alert(`⚠️ Non ho riconosciuto il tipo di prodotto da "${spoken}". Di' Pacco, Raccomandata o Prioritario oppure tocca il pulsante.`);
+        }
+      };
+
+      rec.onerror = (ev) => {
+        statusEl.textContent = "🎤 Microfono non attivo o permesso negato. Puoi usare i pulsanti qui sotto.";
+        if (ev.error === "not-allowed") {
+          alert("⚠️ Consenti l'accesso al microfono nelle impostazioni del browser per usare il comando vocale.");
+        }
+      };
+
+      rec.onend = () => {
+        activeSpeechRec = null;
+        if (btnMic) btnMic.textContent = "🎤 Apri Microfono";
+      };
+
+      try {
+        rec.start();
+      } catch (_) {
+        activeSpeechRec = null;
+        btnMic.textContent = "🎤 Apri Microfono";
+      }
+    }
+
+    function stopVoiceProductRecognition() {
+      if (activeSpeechRec) {
+        try { activeSpeechRec.stop(); } catch (_) {}
+        activeSpeechRec = null;
+      }
+      const btnMic = document.getElementById("btnMic");
+      if (btnMic) btnMic.textContent = "🎤 Apri Microfono";
     }
 
     function cancelPendingAddress() {
-      pendingRawAddress = "";
+      stopVoiceProductRecognition();
+      pendingAddressObj = null;
       document.getElementById("productPromptBox").classList.add("hidden");
     }
 
     function confirmAddWithProduct(productType) {
-      if (!pendingRawAddress) return;
+      if (!pendingAddressObj) return;
+      stopVoiceProductRecognition();
       stops.push({
         id: Date.now() + Math.random(),
-        raw: pendingRawAddress,
+        raw: pendingAddressObj.raw,
         product: productType,
-        lat: null,
-        lon: null,
-        label: "",
+        lat: pendingAddressObj.lat,
+        lon: pendingAddressObj.lon,
+        label: pendingAddressObj.label,
         done: false
       });
       document.getElementById("singleAddrInput").value = "";
-      pendingRawAddress = "";
+      clearAddressFieldError();
+      pendingAddressObj = null;
       document.getElementById("productPromptBox").classList.add("hidden");
       document.getElementById("ocrDebugBox").classList.add("hidden");
       saveStops();
-      setStatus(`✅ Aggiunto <b>${productType}</b>: <b>${stops[stops.length - 1].raw}</b>.`, "#10b981");
+      setStatus(`✅ Aggiunto <b>${productType}</b>: <b>${stops[stops.length - 1].label || stops[stops.length - 1].raw}</b>.`, "#10b981");
     }
 
     function addBulkAddresses() {
@@ -656,7 +888,7 @@
         await video.play();
         document.getElementById("cameraBox").classList.remove("hidden");
         document.getElementById("btnOpenCamera").classList.add("hidden");
-        setStatus("📷 Inquadra la riga con Via / Contrada / Piazza / Vico e premi <b>Scansiona Ora</b>.", "#3b82f6");
+        setStatus("📷 Inquadra la riga con Via / Contrada / Piazza / Vico + numero e premi <b>Scansiona Ora</b>.", "#3b82f6");
       } catch (err) {
         document.getElementById("fallbackCameraInput").click();
       }
@@ -752,21 +984,12 @@
         if (extracted) {
           const normalized = normalizeAddress(extracted);
           document.getElementById("singleAddrInput").value = normalized;
-          promptProductForAddress();
-          setStatus(`📷 Rilevato: <b>${normalized}</b>. Scegli ora la tipologia di prodotto.`, "#10b981");
+          await validateAndPromptProduct();
         } else {
-          alert("⚠️ Indirizzo non trovato nell'etichetta. Inseriscilo di nuovo!");
-          const inp = document.getElementById("singleAddrInput");
-          inp.value = "";
-          inp.focus();
-          setStatus("⚠️ Indirizzo non trovato: inseriscilo di nuovo qui sotto.", "#ef4444");
+          showAddressFieldError("Indirizzo non trovato nell'etichetta. Inseriscilo e correggilo qui sotto!");
         }
       } catch (err) {
-        alert("⚠️ Indirizzo non trovato (scansione non riuscita). Inseriscilo di nuovo!");
-        const inp = document.getElementById("singleAddrInput");
-        inp.value = "";
-        inp.focus();
-        setStatus("⚠️ Indirizzo non trovato: inseriscilo di nuovo qui sotto.", "#ef4444");
+        showAddressFieldError("Scansione non riuscita. Inserisci l'indirizzo con numero civico qui sotto!");
       }
     }
 
@@ -784,7 +1007,7 @@
       return "";
     }
 
-    // --- GEOCODIFICA VINCOLATA AL COMUNE IMPOSTATO (ES. PATERNÒ) ---
+    // --- GEOCODIFICA VINCOLATA AL COMUNE IMPOSTATO ---
     function isInsideCataniaProvince(lat, lon) {
       return lat >= CT_BOUNDS.minLat && lat <= CT_BOUNDS.maxLat && lon >= CT_BOUNDS.minLon && lon <= CT_BOUNDS.maxLon;
     }
@@ -801,22 +1024,14 @@
       const streetPart = extractFromStreetPrefix(query).replace(/,\s*(patern[oò]|catania|ct)\b.*/i, "").trim();
       if (!streetPart) return null;
 
-      const qWithNum = `${streetPart}, ${city}, CT, Italia`;
-      const hit1 = await queryNominatimStrict(qWithNum, true);
-      if (hit1) return hit1;
-
-      const streetNoNum = streetPart.replace(/\b(n\.?|num\.?|civ\.?)?\s*\d+[a-zA-Z\/-]*\b/g, "").replace(/\s+/g, " ").trim();
-      if (streetNoNum && streetNoNum.toLowerCase() !== streetPart.toLowerCase()) {
-        const qNoNum = `${streetNoNum}, ${city}, CT, Italia`;
-        const hit2 = await queryNominatimStrict(qNoNum, false);
-        if (hit2) return hit2;
+      const civico = extractHouseNumber(streetPart);
+      if (civico) {
+        const strictHit = await geocodeStrictWithNumber(streetPart, civico);
+        if (strictHit) return strictHit;
       }
 
-      return null;
-    }
-
-    async function queryNominatimStrict(qString, keepHouseNumber) {
       const viewbox = `${CT_BOUNDS.minLon},${CT_BOUNDS.maxLat},${CT_BOUNDS.maxLon},${CT_BOUNDS.minLat}`;
+      const qString = `${streetPart}, ${city}, CT, Italia`;
       const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&bounded=1&viewbox=${viewbox}&countrycodes=it&q=${encodeURIComponent(qString)}`;
       try {
         const resp = await fetch(url, { headers: { "Accept-Language": "it" } });
@@ -829,11 +1044,11 @@
           const town = addr.city || addr.town || addr.village || addr.municipality || "";
           if (isInsideCataniaProvince(lat, lon) && matchesTargetCity(town)) {
             const road = addr.road || addr.pedestrian || addr.hamlet || r.display_name.split(",")[0];
-            const house = keepHouseNumber && addr.house_number ? " " + addr.house_number : "";
+            const house = addr.house_number ? " " + addr.house_number : "";
             return {
               lat,
               lon,
-              label: `${road}${house}, ${getTargetCity()}`
+              label: `${road}${house}, ${city}`
             };
           }
         }
@@ -879,6 +1094,7 @@
       switchTab("scan");
       const inp = document.getElementById("singleAddrInput");
       inp.value = failedStops[0].raw;
+      inp.classList.add("input-error");
       inp.focus();
       inp.select();
     }
