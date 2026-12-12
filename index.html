@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="GiroRapido 100" />
-  <title>GiroRapido 100 • Prov. Catania • Segnaposto Maps</title>
+  <title>GiroRapido 100 • Paternò / Prov. CT</title>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -167,7 +167,6 @@
       margin-bottom: 10px;
     }
 
-    /* FOTOCAMERA LIVE IN-APP */
     .camera-box {
       position: relative;
       background: #000;
@@ -267,7 +266,6 @@
       overflow-y: auto;
     }
 
-    /* MODALE MAPPA TUTTI I SEGNAPOSTO */
     .map-modal {
       position: fixed;
       inset: 0;
@@ -306,14 +304,13 @@
     .pin-marker.pacco { background: #2563eb; }
     .pin-marker.raccomandata { background: #d97706; }
     .pin-marker.prioritario { background: #059669; }
-    .pin-marker.start { background: #111827; border-color: #10b981; }
   </style>
 </head>
 <body>
   <header>
     <div>
       <h1>GiroRapido 100</h1>
-      <div class="sub">Prov. Catania • Fotocamera Live & Segnaposto</div>
+      <div id="headerSub" class="sub">Comune: Paternò • Fotocamera & Segnaposto</div>
     </div>
     <button class="btn btn-sm" onclick="toggleSettings()">⚙️ Impostazioni</button>
   </header>
@@ -324,18 +321,18 @@
     <!-- IMPOSTAZIONI -->
     <div id="settingsCard" class="card hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong>⚙️ Configurazione Giro (Prov. Catania)</strong>
+        <strong>⚙️ Configurazione Giro</strong>
         <button class="btn btn-sm" onclick="toggleSettings()">Chiudi</button>
       </div>
 
       <label>📍 Indirizzo di PARTENZA</label>
-      <input id="startInput" type="text" placeholder="Es. Via Vittorio Emanuele 100, Adrano" />
+      <input id="startInput" type="text" placeholder="Es. Via Vittorio Emanuele 120, Paternò" />
 
       <label>🏁 Indirizzo di ARRIVO (vuoto = rientro alla Partenza)</label>
       <input id="endInput" type="text" placeholder="Lascia vuoto per giro ad anello o inserisci arrivo" />
 
-      <label>🏘️ Comune predefinito (se manca sull'etichetta)</label>
-      <input id="defaultCityInput" type="text" placeholder="Es. Adrano" value="Adrano" />
+      <label>🏘️ Comune di consegna (forzato su tutti i pacchi)</label>
+      <input id="defaultCityInput" type="text" placeholder="Es. Paternò" value="Paternò" />
 
       <label>🔑 TomTom API Key (opzionale)</label>
       <input id="tomtomKeyInput" type="password" placeholder="Opzionale" />
@@ -343,23 +340,27 @@
       <button class="btn btn-green btn-full" onclick="saveSettings()">💾 Salva Impostazioni</button>
     </div>
 
-    <!-- INSERIMENTO & SCANSIONE LIVE -->
+    <!-- INSERIMENTO & SCANSIONE -->
     <div class="card">
       <div class="pill-tabs">
-        <button id="tabScan" class="btn active" onclick="switchTab('scan')">📷 Scansione Live</button>
+        <button id="tabScan" class="btn active" onclick="switchTab('scan')">📷 Scansione</button>
         <button id="tabBulk" class="btn" onclick="switchTab('bulk')">📋 Lista Multipla</button>
       </div>
 
       <div id="panelScan">
-        <button id="btnOpenCamera" class="btn btn-primary btn-full" style="padding:14px;font-size:16px;" onclick="openLiveCamera()">
-          📷 Apri Fotocamera per Scansionare
-        </button>
+        <div class="row">
+          <button id="btnOpenCamera" class="btn btn-primary" style="flex:1;padding:14px;font-size:15px;" onclick="openLiveCamera()">
+            📷 Fotocamera Live
+          </button>
+          <button class="btn btn-warn" style="padding:14px;font-size:15px;" onclick="document.getElementById('fallbackCameraInput').click()">
+            🖼️ Scatta / Foto
+          </button>
+        </div>
 
-        <!-- RIQUADRO FOTOCAMERA LIVE CON TASTO MANUALE SCANSIONA -->
         <div id="cameraBox" class="camera-box hidden" style="margin-top:10px;">
           <video id="liveVideo" autoplay playsinline muted></video>
           <div class="scan-frame">
-            <span>Inquadra la via e premi "Scansiona Ora"</span>
+            <span>Allinea Via / Contrada / Piazza / Vico e premi Scansiona</span>
           </div>
           <div class="camera-controls">
             <button class="btn btn-green" style="flex:2;padding:13px;font-size:15px;" onclick="captureAndScanFrame()">
@@ -374,13 +375,13 @@
         <input type="file" id="fallbackCameraInput" accept="image/*" capture="environment" onchange="handleFallbackPhoto(event)" />
 
         <div style="margin-top:10px;">
-          <label>Indirizzo rilevato o manuale:</label>
+          <label>Indirizzo (parte da Via, Contrada, Piazza, Vico...):</label>
           <div class="row">
             <input
               id="singleAddrInput"
               type="text"
               style="flex:1;margin:0;"
-              placeholder="Es. Via Roma 45, Biancavilla"
+              placeholder="Es. Via Circumvallazione 210"
               onkeydown="if(event.key==='Enter'){event.preventDefault();promptProductForAddress();}"
             />
             <button class="btn btn-green" onclick="promptProductForAddress()">Avanti →</button>
@@ -389,9 +390,8 @@
 
         <div id="ocrDebugBox" class="ocr-raw hidden"></div>
 
-        <!-- RICHIESTA TIPOLOGIA PRODOTTO -->
         <div id="productPromptBox" class="product-prompt hidden">
-          <div style="font-size:12px;color:#9ca3af;">Via acquisita:</div>
+          <div style="font-size:12px;color:#9ca3af;">Indirizzo acquisito:</div>
           <div id="pendingAddrText" style="font-size:15px;font-weight:800;color:#fff;margin:2px 0 6px;"></div>
           <div style="font-size:13px;font-weight:700;color:#6ee7b7;">Che tipologia di prodotto è?</div>
           <div class="product-grid">
@@ -421,12 +421,12 @@
         </select>
 
         <label>Incolla fino a 100 indirizzi (uno per riga):</label>
-        <textarea id="bulkTextarea" placeholder="Via Garibaldi 12, Adrano&#10;Via Etna 88, Paternò&#10;Corso Italia 34, Biancavilla"></textarea>
+        <textarea id="bulkTextarea" placeholder="Via Vittorio Emanuele 120, Paternò&#10;Contrada Schettino, Paternò&#10;Piazza Indipendenza 1, Paternò&#10;Vico Teatro 5, Paternò"></textarea>
         <button class="btn btn-primary btn-full" onclick="addBulkAddresses()">➕ Importa Subito nella Lista</button>
       </div>
     </div>
 
-    <!-- CONTROLLI LISTA & SEGNAPOSTO SULLA MAPPA -->
+    <!-- CONTROLLI LISTA & SEGNAPOSTO -->
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <div>
@@ -456,11 +456,11 @@
     </div>
   </div>
 
-  <!-- MODALE MAPPA CON TUTTI I SEGNAPOSTO (ZERO PERCORSI) -->
+  <!-- MODALE MAPPA SEGNAPOSTO -->
   <div id="pinsMapModal" class="map-modal hidden">
     <div class="map-modal-header">
       <div>
-        <strong style="font-size:15px;">📍 Segnaposto Consengne (CT)</strong>
+        <strong id="mapModalTitle" style="font-size:15px;">📍 Segnaposto Consegne</strong>
         <div style="font-size:11px;color:#9ca3af;">Tocca un numero per aprire il punto su Google Maps</div>
       </div>
       <button class="btn btn-danger btn-sm" onclick="closeAllPinsMap()">✕ Chiudi Mappa</button>
@@ -476,32 +476,29 @@
       maxLon: 15.30
     };
 
-    const CT_COMUNI = [
-      "catania","acireale","paterno","paternò","misterbianco","caltagirone","adrano",
-      "mascalucia","gravina di catania","aci catena","giarre","biancavilla","belpasso",
-      "tremestieri etneo","san giovanni la punta","aci sant'antonio","scordia","palagonia",
-      "bronte","grammichele","motta sant'anastasia","riposto","pedara","trecastagni",
-      "san gregorio di catania","valverde","aci castello","santa venerina","ramacca",
-      "zafferana etnea","randazzo","militello in val di catania","mirabella imbaccari",
-      "mineo","vizzini","linguaglossa","nicolosi","sant'alfio","piedimonte etneo",
-      "fiumefreddo di sicilia","mascali","castiglione di sicilia","maletto","maniace",
-      "ragalna","santa maria di licodia","viagrande","camporotondo etneo","san pietro clarenza",
-      "licodia eubea","mazzarrone","san cono","san michele di ganzaria","castel di iudica",
-      "raddusa","calatabiano","milo"
-    ];
+    const STREET_PREFIX_REGEX = /\b(via|viale|corso|piazza|piazzale|contrada|c\.da|cda|vico|vicolo|strada|largo|traversa|traverse|salita|discesa|borgo|piano)\b/i;
 
     let stops = JSON.parse(localStorage.getItem("gr100_stops") || "[]");
-    let config = JSON.parse(localStorage.getItem("gr100_config") || '{"start":"","end":"","defaultCity":"Adrano","tomtomKey":""}');
+    let config = JSON.parse(localStorage.getItem("gr100_config") || '{"start":"","end":"","defaultCity":"Paternò","tomtomKey":""}');
     let pendingRawAddress = "";
     let activeFilter = "ALL";
     let videoStream = null;
     let leafletMap = null;
 
+    function getTargetCity() {
+      return (config.defaultCity || "Paternò").trim();
+    }
+
+    function updateHeaderSub() {
+      document.getElementById("headerSub").textContent = `Comune: ${getTargetCity()} • Fotocamera & Segnaposto`;
+    }
+
     function init() {
       document.getElementById("startInput").value = config.start || "";
       document.getElementById("endInput").value = config.end || "";
-      document.getElementById("defaultCityInput").value = config.defaultCity || "Adrano";
+      document.getElementById("defaultCityInput").value = config.defaultCity || "Paternò";
       document.getElementById("tomtomKeyInput").value = config.tomtomKey || "";
+      updateHeaderSub();
       renderStops();
     }
 
@@ -520,11 +517,12 @@
     function saveSettings() {
       config.start = document.getElementById("startInput").value.trim();
       config.end = document.getElementById("endInput").value.trim();
-      config.defaultCity = document.getElementById("defaultCityInput").value.trim() || "Adrano";
+      config.defaultCity = document.getElementById("defaultCityInput").value.trim() || "Paternò";
       config.tomtomKey = document.getElementById("tomtomKeyInput").value.trim();
       localStorage.setItem("gr100_config", JSON.stringify(config));
+      updateHeaderSub();
       toggleSettings();
-      setStatus("✅ Impostazioni salvate.", "#10b981");
+      setStatus(`✅ Impostazioni salvate. Comune bloccato su <b>${getTargetCity()}</b>.`, "#10b981");
     }
 
     function switchTab(tab) {
@@ -548,16 +546,30 @@
       renderStops();
     }
 
-    function normalizeAddress(raw) {
-      let clean = raw.replace(/\s+/g, " ").trim();
-      if (!clean) return "";
-      const lower = clean.toLowerCase();
-      const hasComune = CT_COMUNI.some(c => lower.includes(c));
-      if (!hasComune && config.defaultCity) {
-        clean += ", " + config.defaultCity;
+    function extractFromStreetPrefix(text) {
+      const cleaned = text.replace(/\s+/g, " ").trim();
+      const match = cleaned.match(STREET_PREFIX_REGEX);
+      if (match && typeof match.index === "number") {
+        return cleaned.slice(match.index).trim();
       }
-      if (!lower.includes("catania") && !lower.includes("(ct)")) {
-        clean += " (CT)";
+      return cleaned;
+    }
+
+    function normalizeAddress(raw) {
+      let clean = extractFromStreetPrefix(raw)
+        .replace(/\b(catania|ct)\b/gi, "")
+        .replace(/,\s*,/g, ",")
+        .replace(/,\s*$/g, "")
+        .trim();
+
+      if (!clean) return "";
+      const city = getTargetCity();
+      const lower = clean.toLowerCase();
+      const cityLower = city.toLowerCase();
+      const cityNoAccent = cityLower.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+      if (!lower.includes(cityLower) && !lower.includes(cityNoAccent)) {
+        clean += `, ${city}`;
       }
       return clean;
     }
@@ -565,7 +577,11 @@
     function promptProductForAddress() {
       const inp = document.getElementById("singleAddrInput");
       const val = inp.value.trim();
-      if (!val) return;
+      if (!val) {
+        alert("⚠️ Nessun indirizzo inserito. Inseriscilo di nuovo!");
+        inp.focus();
+        return;
+      }
       if (stops.length >= 100) { alert("Limite massimo 100 pacchi raggiunto."); return; }
       pendingRawAddress = normalizeAddress(val);
       document.getElementById("pendingAddrText").textContent = pendingRawAddress;
@@ -593,14 +609,18 @@
       document.getElementById("productPromptBox").classList.add("hidden");
       document.getElementById("ocrDebugBox").classList.add("hidden");
       saveStops();
-      setStatus(`✅ Aggiunto <b>${productType}</b> per <b>${stops[stops.length - 1].raw}</b>.`, "#10b981");
+      setStatus(`✅ Aggiunto <b>${productType}</b>: <b>${stops[stops.length - 1].raw}</b>.`, "#10b981");
     }
 
     function addBulkAddresses() {
       const ta = document.getElementById("bulkTextarea");
       const prodType = document.getElementById("bulkProductSelect").value || "Pacco";
       const lines = ta.value.split(/\n+/).map(l => l.trim()).filter(Boolean);
-      if (!lines.length) return;
+      if (!lines.length) {
+        alert("⚠️ Nessun indirizzo incollato. Inseriscili di nuovo!");
+        ta.focus();
+        return;
+      }
       let added = 0;
       for (const line of lines) {
         if (stops.length >= 100) break;
@@ -617,10 +637,10 @@
       }
       ta.value = "";
       saveStops();
-      setStatus(`✅ Importati ${added} elementi (${prodType}).`, "#10b981");
+      setStatus(`✅ Importati ${added} elementi (${prodType}) su <b>${getTargetCity()}</b>.`, "#10b981");
     }
 
-    // --- FOTOCAMERA LIVE CON PULSANTE MANUALE DI SCANSIONE ---
+    // --- FOTOCAMERA LIVE & SCANSIONE MANUALE ---
     async function openLiveCamera() {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         document.getElementById("fallbackCameraInput").click();
@@ -636,10 +656,8 @@
         await video.play();
         document.getElementById("cameraBox").classList.remove("hidden");
         document.getElementById("btnOpenCamera").classList.add("hidden");
-        setStatus("📷 Inquadra l'etichetta nel riquadro verde e premi <b>Scansiona Ora</b>.", "#3b82f6");
+        setStatus("📷 Inquadra la riga con Via / Contrada / Piazza / Vico e premi <b>Scansiona Ora</b>.", "#3b82f6");
       } catch (err) {
-        // Se iOS blocca lo stream live (es. permessi negati), apre la fotocamera nativa standard
-        setStatus("📸 Apertura fotocamera iPhone...", "#f59e0b");
         document.getElementById("fallbackCameraInput").click();
       }
     }
@@ -657,7 +675,6 @@
       const video = document.getElementById("liveVideo");
       if (!video || !video.videoWidth) return;
 
-      // Ritaglia la fascia centrale del mirino per leggere solo l'indirizzo senza rumore
       const vw = video.videoWidth;
       const vh = video.videoHeight;
       const cropX = Math.round(vw * 0.06);
@@ -669,7 +686,7 @@
       canvas.width = cropW;
       canvas.height = cropH;
       const ctx = canvas.getContext("2d");
-      ctx.filter = "grayscale(100%) contrast(175%) brightness(105%)";
+      ctx.filter = "grayscale(100%) contrast(180%) brightness(105%)";
       ctx.drawImage(video, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
 
       const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
@@ -696,7 +713,7 @@
         canvas.width = w;
         canvas.height = h;
         const ctx = canvas.getContext("2d");
-        ctx.filter = "grayscale(100%) contrast(170%)";
+        ctx.filter = "grayscale(100%) contrast(175%)";
         ctx.drawImage(img, 0, 0, w, h);
         await processOcrDataUrl(canvas.toDataURL("image/jpeg", 0.9));
       };
@@ -704,27 +721,28 @@
       e.target.value = "";
     }
 
+    async function runOcrEngine(dataUrl) {
+      const promise = Tesseract.recognize(dataUrl, "eng", {
+        logger: m => {
+          if (m.status === "recognizing text" && typeof m.progress === "number") {
+            setStatus(`🔍 Lettura testo: ${Math.round(m.progress * 100)}%...`, "#f59e0b");
+          }
+        }
+      });
+
+      const timeoutPromise = new Promise((_, reject) =>
+        setTimeout(() => reject(new Error("Timeout OCR")), 18000)
+      );
+
+      const res = await Promise.race([promise, timeoutPromise]);
+      return (res && res.data && res.data.text) || "";
+    }
+
     async function processOcrDataUrl(dataUrl) {
       const debugBox = document.getElementById("ocrDebugBox");
-      setStatus("🔍 Lettura indirizzo in corso...", "#f59e0b");
+      setStatus("🔍 Avvio riconoscimento ottico...", "#f59e0b");
       try {
-        let text = "";
-        try {
-          const res = await Tesseract.recognize(dataUrl, "ita", {
-            langPath: "https://tessdata.projectnaptha.com/4.0.0",
-            logger: m => {
-              if (m.status === "recognizing text" && typeof m.progress === "number") {
-                setStatus(`🔍 Lettura testo: ${Math.round(m.progress * 100)}%...`, "#f59e0b");
-              }
-            }
-          });
-          text = (res && res.data && res.data.text) || "";
-        } catch (_) {
-          const resEng = await Tesseract.recognize(dataUrl, "eng");
-          text = (resEng && resEng.data && resEng.data.text) || "";
-        }
-
-        const cleanText = text.trim();
+        const cleanText = (await runOcrEngine(dataUrl)).trim();
         if (cleanText) {
           debugBox.textContent = "Testo letto:\n" + cleanText;
           debugBox.classList.remove("hidden");
@@ -732,77 +750,94 @@
 
         const extracted = extractAddressFromOCR(cleanText);
         if (extracted) {
-          document.getElementById("singleAddrInput").value = extracted;
+          const normalized = normalizeAddress(extracted);
+          document.getElementById("singleAddrInput").value = normalized;
           promptProductForAddress();
-          setStatus(`📷 Rilevato: <b>${extracted}</b>. Scegli ora la tipologia di prodotto.`, "#10b981");
+          setStatus(`📷 Rilevato: <b>${normalized}</b>. Scegli ora la tipologia di prodotto.`, "#10b981");
         } else {
-          document.getElementById("singleAddrInput").focus();
-          setStatus("⚠️ Via non chiara: scrivila o correggila nel campo e premi Avanti.", "#f59e0b");
+          alert("⚠️ Indirizzo non trovato nell'etichetta. Inseriscilo di nuovo!");
+          const inp = document.getElementById("singleAddrInput");
+          inp.value = "";
+          inp.focus();
+          setStatus("⚠️ Indirizzo non trovato: inseriscilo di nuovo qui sotto.", "#ef4444");
         }
       } catch (err) {
-        setStatus("❌ Errore scansione: inserisci la via manualmente.", "#ef4444");
+        alert("⚠️ Indirizzo non trovato (scansione non riuscita). Inseriscilo di nuovo!");
+        const inp = document.getElementById("singleAddrInput");
+        inp.value = "";
+        inp.focus();
+        setStatus("⚠️ Indirizzo non trovato: inseriscilo di nuovo qui sotto.", "#ef4444");
       }
     }
 
     function extractAddressFromOCR(text) {
-      const lines = text.split(/\n+/)
+      const joined = text
+        .split(/\n+/)
         .map(l => l.replace(/[^a-zA-Z0-9àèéìòùÀÈÉÌÒÙ'.,\-\s]/g, " ").replace(/\s+/g, " ").trim())
-        .filter(l => l.length > 3);
-      const streetRegex = /\b(via|viale|corso|piazza|piazzale|contrada|c\.da|strada|vicolo|largo|traverse|traversa)\b/i;
-      let streetLine = lines.find(l => streetRegex.test(l)) || "";
-      let cityLine = lines.find(l => CT_COMUNI.some(c => l.toLowerCase().includes(c)) && l !== streetLine) || "";
-      if (streetLine && cityLine) return `${streetLine}, ${cityLine}`;
-      if (streetLine) return streetLine;
-      return lines[0] || "";
+        .filter(l => l.length > 2)
+        .join(", ");
+
+      const match = joined.match(STREET_PREFIX_REGEX);
+      if (match && typeof match.index === "number") {
+        return joined.slice(match.index).trim();
+      }
+      return "";
     }
 
-    // --- GEOCODIFICA PROVINCIA DI CATANIA ---
+    // --- GEOCODIFICA VINCOLATA AL COMUNE IMPOSTATO (ES. PATERNÒ) ---
     function isInsideCataniaProvince(lat, lon) {
       return lat >= CT_BOUNDS.minLat && lat <= CT_BOUNDS.maxLat && lon >= CT_BOUNDS.minLon && lon <= CT_BOUNDS.maxLon;
     }
 
-    async function geocodeCatania(query) {
-      const fullQuery = normalizeAddress(query);
+    function matchesTargetCity(candidateCityStr) {
+      const target = getTargetCity().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      const cand = (candidateCityStr || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      if (!cand) return false;
+      return cand.includes(target) || target.includes(cand);
+    }
 
-      if (config.tomtomKey) {
-        try {
-          const urlTT = `https://api.tomtom.com/search/2/geocode/${encodeURIComponent(fullQuery)}.json?key=${encodeURIComponent(config.tomtomKey)}&countrySet=IT&lat=37.5079&lon=15.0830&radius=55000&limit=3`;
-          const r = await fetch(urlTT);
-          if (r.ok) {
-            const d = await r.json();
-            if (d.results && d.results.length) {
-              for (const item of d.results) {
-                const { lat, lon } = item.position;
-                const muni = (item.address?.municipality || "").toLowerCase();
-                const sub = (item.address?.countrySubdivisionName || "").toLowerCase();
-                if (isInsideCataniaProvince(lat, lon) && (sub.includes("sicil") || CT_COMUNI.some(c => muni.includes(c)))) {
-                  return { lat, lon, label: item.address.freeformAddress || fullQuery };
-                }
-              }
-            }
-          }
-        } catch (_) {}
+    async function geocodeInTargetCity(query) {
+      const city = getTargetCity();
+      const streetPart = extractFromStreetPrefix(query).replace(/,\s*(patern[oò]|catania|ct)\b.*/i, "").trim();
+      if (!streetPart) return null;
+
+      const qWithNum = `${streetPart}, ${city}, CT, Italia`;
+      const hit1 = await queryNominatimStrict(qWithNum, true);
+      if (hit1) return hit1;
+
+      const streetNoNum = streetPart.replace(/\b(n\.?|num\.?|civ\.?)?\s*\d+[a-zA-Z\/-]*\b/g, "").replace(/\s+/g, " ").trim();
+      if (streetNoNum && streetNoNum.toLowerCase() !== streetPart.toLowerCase()) {
+        const qNoNum = `${streetNoNum}, ${city}, CT, Italia`;
+        const hit2 = await queryNominatimStrict(qNoNum, false);
+        if (hit2) return hit2;
       }
 
+      return null;
+    }
+
+    async function queryNominatimStrict(qString, keepHouseNumber) {
       const viewbox = `${CT_BOUNDS.minLon},${CT_BOUNDS.maxLat},${CT_BOUNDS.maxLon},${CT_BOUNDS.minLat}`;
-      const urlNom = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&bounded=1&viewbox=${viewbox}&countrycodes=it&q=${encodeURIComponent(fullQuery)}`;
-      const resp = await fetch(urlNom, { headers: { "Accept-Language": "it" } });
-      if (!resp.ok) return null;
-      const results = await resp.json();
-      for (const r of results) {
-        const lat = parseFloat(r.lat);
-        const lon = parseFloat(r.lon);
-        const addr = r.address || {};
-        const county = (addr.county || addr.province || "").toLowerCase();
-        const town = (addr.city || addr.town || addr.village || addr.municipality || "").toLowerCase();
-        if (isInsideCataniaProvince(lat, lon) && (county.includes("catania") || CT_COMUNI.some(c => town.includes(c)))) {
-          const road = addr.road || "";
-          const house = addr.house_number ? " " + addr.house_number : "";
-          const city = addr.city || addr.town || addr.village || "";
-          const cleanLabel = road ? `${road}${house}, ${city}` : r.display_name.split(",").slice(0, 3).join(",");
-          return { lat, lon, label: cleanLabel };
+      const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&bounded=1&viewbox=${viewbox}&countrycodes=it&q=${encodeURIComponent(qString)}`;
+      try {
+        const resp = await fetch(url, { headers: { "Accept-Language": "it" } });
+        if (!resp.ok) return null;
+        const results = await resp.json();
+        for (const r of results) {
+          const lat = parseFloat(r.lat);
+          const lon = parseFloat(r.lon);
+          const addr = r.address || {};
+          const town = addr.city || addr.town || addr.village || addr.municipality || "";
+          if (isInsideCataniaProvince(lat, lon) && matchesTargetCity(town)) {
+            const road = addr.road || addr.pedestrian || addr.hamlet || r.display_name.split(",")[0];
+            const house = keepHouseNumber && addr.house_number ? " " + addr.house_number : "";
+            return {
+              lat,
+              lon,
+              label: `${road}${house}, ${getTargetCity()}`
+            };
+          }
         }
-      }
+      } catch (_) {}
       return null;
     }
 
@@ -812,11 +847,11 @@
 
       for (let i = 0; i < stops.length; i++) {
         const s = stops[i];
-        setStatus(`📍 Localizzazione ${i + 1} di ${stops.length}...`, "#3b82f6");
+        setStatus(`📍 Localizzazione ${i + 1} di ${stops.length} su ${getTargetCity()}...`, "#3b82f6");
         if (s.lat && s.lon) {
           validStops.push(s);
         } else {
-          const geo = await geocodeCatania(s.raw);
+          const geo = await geocodeInTargetCity(s.raw);
           if (geo) {
             s.lat = geo.lat;
             s.lon = geo.lon;
@@ -825,16 +860,33 @@
           } else {
             failedStops.push(s);
           }
-          if (!config.tomtomKey) await new Promise(r => setTimeout(r, 950));
+          await new Promise(r => setTimeout(r, 950));
         }
       }
       return { validStops, failedStops };
     }
 
-    // --- MAPPA INTERATTIVA CON TUTTI I SEGNAPOSTO INSIEME (ZERO PERCORSI) ---
+    function notifyNotFoundAndPromptReentry(failedStops) {
+      if (!failedStops || failedStops.length === 0) return;
+      const listTxt = failedStops.map(f => "• " + f.raw).join("\n");
+      alert(`⚠️ Indirizzo non trovato a ${getTargetCity()}:\n\n${listTxt}\n\nInseriscilo di nuovo!`);
+
+      const box = document.getElementById("unmatchedBox");
+      box.innerHTML = `⚠️ <b>Indirizzo non trovato a ${getTargetCity()} (inseriscilo di nuovo)</b>:<br>• ` +
+        failedStops.map(f => f.raw).join("<br>• ");
+      box.classList.remove("hidden");
+
+      switchTab("scan");
+      const inp = document.getElementById("singleAddrInput");
+      inp.value = failedStops[0].raw;
+      inp.focus();
+      inp.select();
+    }
+
+    // --- SEGNAPOSTO SULLA MAPPA (ZERO PERCORSI) ---
     async function openAllPinsMap() {
       if (stops.length === 0) {
-        setStatus("⚠️ Aggiungi almeno un indirizzo per vedere i segnaposto sulla mappa.", "#f59e0b");
+        alert("⚠️ Nessun indirizzo presente. Inseriscilo di nuovo!");
         return;
       }
 
@@ -842,17 +894,15 @@
       saveStops();
 
       if (failedStops.length > 0) {
-        const box = document.getElementById("unmatchedBox");
-        box.innerHTML = `⚠️ <b>${failedStops.length} indirizzi non trovati in Prov. di Catania</b>:<br>• ` +
-          failedStops.map(f => f.raw).join("<br>• ");
-        box.classList.remove("hidden");
+        notifyNotFoundAndPromptReentry(failedStops);
       }
 
       if (validStops.length === 0) {
-        setStatus("❌ Nessun punto valido trovato in Provincia di Catania.", "#ef4444");
+        setStatus(`❌ Indirizzo non trovato a ${getTargetCity()}: inseriscilo di nuovo.`, "#ef4444");
         return;
       }
 
+      document.getElementById("mapModalTitle").textContent = `📍 Segnaposto ${getTargetCity()} (${validStops.length})`;
       document.getElementById("pinsMapModal").classList.remove("hidden");
 
       setTimeout(() => {
@@ -863,7 +913,6 @@
 
         leafletMap = L.map("pinsMapCanvas").setView([validStops[0].lat, validStops[0].lon], 14);
 
-        // Sfondo stradale Google Maps (solo mappa, nessun percorso)
         L.tileLayer("https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}", {
           maxZoom: 20,
           attribution: "Map data © Google"
@@ -900,14 +949,14 @@
         }
       }, 80);
 
-      setStatus(`📍 Visualizzati ${validStops.length} segnaposto sulla mappa.`, "#8b5cf6");
+      setStatus(`📍 Visualizzati ${validStops.length} segnaposto a ${getTargetCity()}.`, "#8b5cf6");
     }
 
     function closeAllPinsMap() {
       document.getElementById("pinsMapModal").classList.add("hidden");
     }
 
-    // --- ORDINAMENTO INTELLIGENTE DELLA LISTA ---
+    // --- ORDINAMENTO LISTA ---
     async function getRoadTimeMatrix(points) {
       const coords = points.map(p => `${p.lon},${p.lat}`).join(";");
       const url = `https://router.project-osrm.org/table/v1/driving/${coords}?annotations=duration`;
@@ -995,33 +1044,39 @@
     async function optimizeRoute() {
       if (!config.start) {
         toggleSettings();
-        setStatus("⚠️ Inserisci prima l'indirizzo di <b>Partenza</b> nelle Impostazioni.", "#f59e0b");
+        alert("⚠️ Indirizzo di partenza mancante. Inseriscilo nelle Impostazioni!");
         return;
       }
       if (stops.length === 0) {
-        setStatus("⚠️ Aggiungi almeno un pacco prima di ordinare.", "#f59e0b");
+        alert("⚠️ Nessun indirizzo in lista. Inseriscilo di nuovo!");
         return;
       }
 
-      const startGeo = await geocodeCatania(config.start);
+      const startGeo = await geocodeInTargetCity(config.start);
       if (!startGeo) {
-        setStatus("❌ Indirizzo di partenza non trovato in Provincia di Catania.", "#ef4444");
+        alert(`⚠️ Indirizzo di partenza non trovato a ${getTargetCity()}. Inseriscilo di nuovo!`);
+        toggleSettings();
         return;
       }
 
       let endGeo = null;
       const hasDistinctEnd = Boolean(config.end && config.end.toLowerCase() !== config.start.toLowerCase());
       if (hasDistinctEnd) {
-        endGeo = await geocodeCatania(config.end);
+        endGeo = await geocodeInTargetCity(config.end);
         if (!endGeo) {
-          setStatus("❌ Indirizzo di arrivo non trovato in Provincia di Catania.", "#ef4444");
+          alert(`⚠️ Indirizzo di arrivo non trovato a ${getTargetCity()}. Inseriscilo di nuovo!`);
+          toggleSettings();
           return;
         }
       }
 
       const { validStops, failedStops } = await geocodeAllStopsIfNeeded();
+      if (failedStops.length > 0) {
+        notifyNotFoundAndPromptReentry(failedStops);
+      }
+
       if (validStops.length === 0) {
-        setStatus("❌ Nessun indirizzo valido trovato in Provincia di Catania.", "#ef4444");
+        setStatus(`❌ Indirizzo non trovato a ${getTargetCity()}: inseriscilo di nuovo.`, "#ef4444");
         return;
       }
 
@@ -1044,7 +1099,7 @@
 
       stops = [...orderedStops, ...failedStops];
       saveStops();
-      setStatus("✅ Lista ordinata! Tocca <b>📍 Tutti i Segnaposto</b> per vederli sulla mappa.", "#10b981");
+      setStatus(`✅ Lista ordinata su <b>${getTargetCity()}</b>! Tocca <b>📍 Tutti i Segnaposto</b> per vederli.`, "#10b981");
     }
 
     function getProductBadge(product) {
@@ -1095,7 +1150,7 @@
             <div class="stop-num">${originalIdx + 1}</div>
             <div class="stop-info" onclick="toggleDone(${s.id})">
               <div class="stop-title">${getProductBadge(s.product)}${s.label || s.raw}</div>
-              <div class="stop-meta">${s.lat ? `✅ Verificato CT (${s.raw})` : `⏳ Da verificare: ${s.raw}`}</div>
+              <div class="stop-meta">${s.lat ? `✅ Verificato ${getTargetCity()} (${s.raw})` : `⏳ Da verificare: ${s.raw}`}</div>
             </div>
             <a href="${pinUrl}" target="_blank" class="btn btn-sm btn-purple">📍 Pin</a>
             <button class="btn btn-sm btn-danger" onclick="removeStop(${s.id})">✕</button>
