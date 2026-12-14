@@ -179,6 +179,8 @@
       border-radius: 10px;
       font-size: 12px;
       margin-bottom: 10px;
+      max-height: 180px;
+      overflow-y: auto;
     }
 
     .camera-box {
@@ -519,9 +521,7 @@
       maxLon: 15.30
     };
 
-    // Centro geografico Paternò (CT) per filtrare e ordinare fallback
     const PATERNO_CENTER = { lat: 37.5665, lon: 14.9026 };
-
     const STREET_PREFIX_REGEX = /\b(via|viale|corso|piazza|piazzale|contrada|c\.da|cda|vico|vicolo|strada|largo|traversa|traverse|salita|discesa|borgo|piano)\b/i;
 
     let stops = JSON.parse(localStorage.getItem("gr100_stops") || "[]");
@@ -622,7 +622,6 @@
       renderStops();
     }
 
-    // --- ESTRAZIONE MIRATA SU PATERNÒ (IGNORA TUTTE LE ALTRE VIE NELLA FOTO) ---
     function extractPaternoAddressFromPhotoText(rawText) {
       const city = getTargetCity();
       const cityPattern = new RegExp(`\\b${escapeRegExp(stripAccents(city))}\\b`, "i");
@@ -690,9 +689,14 @@
       return cleaned;
     }
 
+    // Normalizza mantenendo intatti nomi come "Via Catania", rimuovendo la virgola prima del civico
     function normalizeAddress(raw) {
       let clean = extractFromStreetPrefix(raw)
-        .replace(/\b(catania|ct)\b/gi, "")
+        // Toglie ", Catania" o ", CT" solo a fine stringa (provincia), MAI "Via Catania"
+        .replace(/,\s*(catania|ct)\s*$/i, "")
+        // Toglie la virgola tra via e numero civico: "Via Roma, 42" -> "Via Roma 42"
+        .replace(/^([^,]+),\s*(\d+[a-zA-Z\/-]*)/, "$1 $2")
+        .replace(/\s+/g, " ")
         .replace(/,\s*,/g, ",")
         .replace(/,\s*$/g, "")
         .trim();
@@ -712,6 +716,25 @@
       const noCity = addrText.replace(/,\s*[^,]+$/, "");
       const m = noCity.match(/\b(\d+[a-zA-Z\/-]*)\b/);
       return m ? m[1].toLowerCase() : "";
+    }
+
+    function stripHouseNumberFromStreet(streetText) {
+      return streetText
+        .replace(/,/g, " ")
+        .replace(/\b(n\.?|num\.?|civ\.?)?\s*\d+[a-zA-Z\/-]*\b/gi, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    // Ricava il cognome/parola finale della via per fallback su OSM (es. "Via Camillo Benso Conte di Cavour" -> "Via Cavour")
+    function buildShortStreetVariant(streetNoNum) {
+      const m = streetNoNum.match(/^(via|viale|corso|piazza|piazzale|contrada|c\.da|cda|vico|vicolo|strada|largo|traversa)\s+(.+)$/i);
+      if (!m) return "";
+      const prefix = m[1];
+      const rest = m[2].trim();
+      const words = rest.split(/\s+/).filter(w => w.length > 2 && !/^(del|della|delle|dei|degli|di|da|conte|generale|san|santa|santo)$/i.test(w));
+      if (words.length <= 1) return "";
+      return `${prefix} ${words[words.length - 1]}`;
     }
 
     // --- VERIFICA IMMEDIATA VIA + NUMERO CIVICO ALL'INSERIMENTO SINGOLO ---
@@ -746,9 +769,9 @@
       setStatus(`🔍 Controllo "${normalized}"...`, "#3b82f6");
 
       try {
-        const geo = await geocodeStrictWithNumber(normalized, civico);
+        const geo = await geocodeInTargetCity(normalized);
         if (!geo) {
-          showAddressFieldError(`Indirizzo "${val}" non esistente o errato a ${getTargetCity()}.`);
+          showAddressFieldError(`Indirizzo "${val}" non trovato a ${getTargetCity()}. Correggilo!`);
           setStatus(`❌ Indirizzo non valido: correggilo qui sotto.`, "#ef4444");
           return;
         }
@@ -769,44 +792,6 @@
         btnNext.disabled = false;
         btnNext.textContent = "Avanti →";
       }
-    }
-
-    async function geocodeStrictWithNumber(fullQuery, expectedCivico) {
-      const city = getTargetCity();
-      const streetPart = extractFromStreetPrefix(fullQuery).replace(/,\s*(patern[oò]|catania|ct)\b.*/i, "").trim();
-      if (!streetPart) return null;
-
-      const viewbox = `${CT_BOUNDS.minLon},${CT_BOUNDS.maxLat},${CT_BOUNDS.maxLon},${CT_BOUNDS.minLat}`;
-      const qString = `${streetPart}, ${city}, CT, Italia`;
-      const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=8&bounded=1&viewbox=${viewbox}&countrycodes=it&q=${encodeURIComponent(qString)}`;
-
-      try {
-        const resp = await fetch(url, { headers: { "Accept-Language": "it" } });
-        if (!resp.ok) return null;
-        const results = await resp.json();
-
-        for (const r of results) {
-          const lat = parseFloat(r.lat);
-          const lon = parseFloat(r.lon);
-          const addr = r.address || {};
-          const town = addr.city || addr.town || addr.village || addr.municipality || "";
-          const foundNum = (addr.house_number || "").toLowerCase().trim();
-
-          if (isInsideCataniaProvince(lat, lon) && matchesTargetCity(town)) {
-            if (!foundNum) return null;
-            if (foundNum === expectedCivico || foundNum.startsWith(expectedCivico)) {
-              const road = addr.road || addr.pedestrian || addr.hamlet || r.display_name.split(",")[0];
-              return {
-                lat,
-                lon,
-                label: `${road} ${addr.house_number}, ${city}`
-              };
-            }
-          }
-        }
-      } catch (_) {}
-
-      return null;
     }
 
     // --- MICROFONO VOCALE TIPOLOGIA ---
@@ -918,9 +903,11 @@
       let added = 0;
       for (const line of lines) {
         if (stops.length >= 100) break;
+        const norm = normalizeAddress(line);
+        if (!norm) continue;
         stops.push({
           id: Date.now() + Math.random(),
-          raw: normalizeAddress(line),
+          raw: norm,
           product: prodType,
           lat: null,
           lon: null,
@@ -1055,7 +1042,7 @@
       }
     }
 
-    // --- GEOCODIFICA A 3 LIVELLI SU PATERNÒ (GARANTISCE CHE TUTTI I PUNTI SIANO SULLA MAPPA) ---
+    // --- GEOCODIFICA MULTI-FALLBACK SU PATERNÒ ---
     function isInsideCataniaProvince(lat, lon) {
       return lat >= CT_BOUNDS.minLat && lat <= CT_BOUNDS.maxLat && lon >= CT_BOUNDS.minLon && lon <= CT_BOUNDS.maxLon;
     }
@@ -1067,10 +1054,10 @@
       return cand.includes(target) || target.includes(cand);
     }
 
-    async function queryNominatimOnce(qString, keepHouseNumber, displayStreetFallback) {
+    async function queryNominatimOnce(qString, keepHouseNumber, displayStreetLabel) {
       const city = getTargetCity();
       const viewbox = `${CT_BOUNDS.minLon},${CT_BOUNDS.maxLat},${CT_BOUNDS.maxLon},${CT_BOUNDS.minLat}`;
-      const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&bounded=1&viewbox=${viewbox}&countrycodes=it&q=${encodeURIComponent(qString)}`;
+      const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=8&bounded=1&viewbox=${viewbox}&countrycodes=it&q=${encodeURIComponent(qString)}`;
       try {
         const resp = await fetch(url, { headers: { "Accept-Language": "it" } });
         if (!resp.ok) return null;
@@ -1080,13 +1067,16 @@
           const lon = parseFloat(r.lon);
           const addr = r.address || {};
           const town = addr.city || addr.town || addr.village || addr.municipality || "";
-          if (isInsideCataniaProvince(lat, lon) && matchesTargetCity(town)) {
-            const road = addr.road || addr.pedestrian || addr.hamlet || displayStreetFallback || r.display_name.split(",")[0];
+          const displayNoAcc = stripAccents(r.display_name || "");
+          const targetNoAcc = stripAccents(city);
+
+          if (isInsideCataniaProvince(lat, lon) && (matchesTargetCity(town) || displayNoAcc.includes(targetNoAcc))) {
+            const road = addr.road || addr.pedestrian || addr.hamlet || displayStreetLabel || r.display_name.split(",")[0];
             const house = keepHouseNumber && addr.house_number ? " " + addr.house_number : "";
             return {
               lat,
               lon,
-              label: `${road}${house}, ${city}`
+              label: displayStreetLabel ? `${displayStreetLabel}, ${city}` : `${road}${house}, ${city}`
             };
           }
         }
@@ -1094,26 +1084,28 @@
       return null;
     }
 
-    async function queryPhotonFallback(streetOnly, originalStreetWithNum) {
+    async function queryPhotonFallback(searchStreet, displayStreetLabel) {
       const city = getTargetCity();
-      const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(streetOnly + " " + city)}&lat=${PATERNO_CENTER.lat}&lon=${PATERNO_CENTER.lon}&limit=6&lang=it`;
+      const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(searchStreet + ", " + city)}&lat=${PATERNO_CENTER.lat}&lon=${PATERNO_CENTER.lon}&limit=8&lang=it`;
       try {
         const resp = await fetch(url);
         if (!resp.ok) return null;
         const data = await resp.json();
         const features = data.features || [];
+        const targetNoAcc = stripAccents(city);
+
         for (const f of features) {
           const coords = f.geometry && f.geometry.coordinates;
           const props = f.properties || {};
           if (!coords || coords.length < 2) continue;
           const lon = parseFloat(coords[0]);
           const lat = parseFloat(coords[1]);
-          const town = props.city || props.town || props.village || props.county || "";
-          if (isInsideCataniaProvince(lat, lon) && matchesTargetCity(town)) {
+          const town = props.city || props.town || props.village || props.county || props.district || "";
+          if (isInsideCataniaProvince(lat, lon) && stripAccents(town).includes(targetNoAcc)) {
             return {
               lat,
               lon,
-              label: `${originalStreetWithNum}, ${city}`
+              label: `${displayStreetLabel}, ${city}`
             };
           }
         }
@@ -1123,31 +1115,45 @@
 
     async function geocodeInTargetCity(query) {
       const city = getTargetCity();
-      const streetPart = extractFromStreetPrefix(query).replace(/,\s*(patern[oò]|catania|ct)\b.*/i, "").trim();
-      if (!streetPart) return null;
-
-      // Livello 1: Via + numero civico + Paternò su Nominatim
-      const hit1 = await queryNominatimOnce(`${streetPart}, ${city}, CT, Italia`, true, streetPart);
-      if (hit1) return hit1;
-
-      // Livello 2: Stessa Via a Paternò senza numero civico (per civici non mappati su OSM)
-      const streetNoNum = streetPart
-        .replace(/\b(n\.?|num\.?|civ\.?)?\s*\d+[a-zA-Z\/-]*\b/g, "")
-        .replace(/\s+/g, " ")
+      const cleanNorm = normalizeAddress(query);
+      const streetWithNum = extractFromStreetPrefix(cleanNorm)
+        .replace(new RegExp(`,\\s*${escapeRegExp(city)}.*$`, "i"), "")
         .trim();
 
-      if (streetNoNum && streetNoNum.toLowerCase() !== streetPart.toLowerCase()) {
-        await new Promise(r => setTimeout(r, 450));
-        const hit2 = await queryNominatimOnce(`${streetNoNum}, ${city}, CT, Italia`, false, streetPart);
-        if (hit2) {
-          hit2.label = `${streetPart}, ${city}`;
-          return hit2;
-        }
+      if (!streetWithNum) return null;
+
+      const streetNoNum = stripHouseNumberFromStreet(streetWithNum);
+      const shortVariant = buildShortStreetVariant(streetNoNum);
+
+      // 1) Prova Photon subito per velocità (ha indice tollerante su vie e civici)
+      const pHit1 = await queryPhotonFallback(streetWithNum, streetWithNum);
+      if (pHit1) return pHit1;
+
+      if (streetNoNum && streetNoNum.toLowerCase() !== streetWithNum.toLowerCase()) {
+        const pHit2 = await queryPhotonFallback(streetNoNum, streetWithNum);
+        if (pHit2) return pHit2;
       }
 
-      // Livello 3: Fallback Photon su Paternò
-      const hit3 = await queryPhotonFallback(streetNoNum || streetPart, streetPart);
-      if (hit3) return hit3;
+      if (shortVariant) {
+        const pHit3 = await queryPhotonFallback(shortVariant, streetWithNum);
+        if (pHit3) return pHit3;
+      }
+
+      // 2) Fallback Nominatim (Via + Civico, poi Solo Via, poi Variante breve)
+      const nHit1 = await queryNominatimOnce(`${streetWithNum}, ${city}, CT, Italia`, true, streetWithNum);
+      if (nHit1) return nHit1;
+
+      if (streetNoNum && streetNoNum.toLowerCase() !== streetWithNum.toLowerCase()) {
+        await new Promise(r => setTimeout(r, 350));
+        const nHit2 = await queryNominatimOnce(`${streetNoNum}, ${city}, CT, Italia`, false, streetWithNum);
+        if (nHit2) return nHit2;
+      }
+
+      if (shortVariant) {
+        await new Promise(r => setTimeout(r, 350));
+        const nHit3 = await queryNominatimOnce(`${shortVariant}, ${city}, CT, Italia`, false, streetWithNum);
+        if (nHit3) return nHit3;
+      }
 
       return null;
     }
@@ -1166,7 +1172,6 @@
       return 2 * R * Math.asin(Math.sqrt(h));
     }
 
-    // Matrice di percorrenza stradale reale OSRM (solo geometria/sensi unici stradali, zero traffico live)
     async function getRoadDistanceMatrix(allPoints) {
       const n = allPoints.length;
       if (n <= 95) {
@@ -1194,9 +1199,8 @@
       return mat;
     }
 
-    // Risolve l'anello chiuso (Start -> ...fermate... -> Start) minimizzando la distanza stradale totale
     function solveClosedRoadLoop(matrix) {
-      const n = matrix.length; // indice 0 = Partenza/Rientro, 1..n-1 = fermate
+      const n = matrix.length;
       if (n <= 2) return Array.from({ length: n - 1 }, (_, i) => i + 1);
 
       const unvisited = new Set();
@@ -1229,7 +1233,6 @@
         return total;
       }
 
-      // Ottimizzazione 2-opt (rispettando anche asimmetria dei sensi unici stradali)
       let improved = true;
       let bestDist = loopDistance(tour);
 
@@ -1252,7 +1255,6 @@
         }
       }
 
-      // Spostamento singolo nodo (Or-opt) per rifinire sensi unici e incroci
       improved = true;
       while (improved) {
         improved = false;
@@ -1273,7 +1275,7 @@
         }
       }
 
-      return tour.slice(1); // restituisce solo gli indici 1..n-1 ordinati
+      return tour.slice(1);
     }
 
     async function geocodeAllStopsIfNeeded() {
@@ -1282,6 +1284,7 @@
 
       for (let i = 0; i < stops.length; i++) {
         const s = stops[i];
+        s.raw = normalizeAddress(s.raw);
         if (s.lat && s.lon) {
           validStops.push(s);
         } else {
@@ -1295,7 +1298,7 @@
           } else {
             failedStops.push(s);
           }
-          await new Promise(r => setTimeout(r, 750));
+          await new Promise(r => setTimeout(r, 250));
         }
       }
       return { validStops, failedStops };
@@ -1339,6 +1342,7 @@
       }
       cachedStartGeo = startGeo;
 
+      document.getElementById("unmatchedBox").classList.add("hidden");
       const { validStops, failedStops } = await geocodeAllStopsIfNeeded();
       saveStops();
 
@@ -1371,7 +1375,7 @@
       setStatus(`✅ Giro stradale ordinato (${orderedActive.length} fermate) con partenza e rientro a <b>${startGeo.label}</b>.`, "#10b981");
     }
 
-    // --- MAPPA SEGNAPOSTO (TUTTI I PUNTI ATTIVI + PARTENZA/RIENTRO) ---
+    // --- MAPPA SEGNAPOSTO ---
     function drawMapPins() {
       if (!leafletMap) return;
 
@@ -1453,6 +1457,7 @@
         cachedStartGeo = await geocodeInTargetCity(config.start);
       }
 
+      document.getElementById("unmatchedBox").classList.add("hidden");
       const { validStops, failedStops } = await geocodeAllStopsIfNeeded();
       saveStops();
 
@@ -1484,7 +1489,7 @@
         drawMapPins();
       }, 80);
 
-      setStatus(`📍 Mostrati tutti i ${activeValid.length} segnaposto attivi sulla mappa.`, "#8b5cf6");
+      setStatus(`📍 Mostrati ${activeValid.length} segnaposto attivi sulla mappa.`, "#8b5cf6");
     }
 
     function closeAllPinsMap() {
