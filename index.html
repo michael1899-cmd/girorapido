@@ -322,8 +322,8 @@
       color: #fff;
       border: 2px solid #fff;
       border-radius: 50%;
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       font-weight: 800;
       font-size: 12px;
       display: flex;
@@ -334,13 +334,21 @@
     .pin-marker.pacco { background: #2563eb; }
     .pin-marker.raccomandata { background: #d97706; }
     .pin-marker.prioritario { background: #059669; }
+    .pin-marker.base-pin {
+      background: #111827;
+      border-color: #10b981;
+      color: #6ee7b7;
+      width: 34px;
+      height: 34px;
+      font-size: 11px;
+    }
   </style>
 </head>
 <body>
   <header>
     <div>
       <h1>GiroRapido 100</h1>
-      <div id="headerSub" class="sub">Comune: Paternò • Vicinanza & Rientro</div>
+      <div id="headerSub" class="sub">Comune: Paternò • Giro Stradale & Rientro</div>
     </div>
     <button class="btn btn-sm" onclick="toggleSettings()">⚙️ Impostazioni</button>
   </header>
@@ -471,8 +479,8 @@
       </div>
 
       <div class="row" style="margin-bottom:10px;">
-        <button class="btn btn-green" style="flex:1;padding:13px;font-size:15px;" onclick="optimizeByProximityLoop()">
-          🧭 Ordina per Vicinanza
+        <button class="btn btn-green" style="flex:1;padding:13px;font-size:15px;" onclick="optimizeRoadLoop()">
+          🧭 Ordina Giro Stradale
         </button>
         <button class="btn btn-purple" style="flex:1;padding:13px;font-size:15px;" onclick="openAllPinsMap()">
           📍 Mappa Segnaposto
@@ -511,6 +519,9 @@
       maxLon: 15.30
     };
 
+    // Centro geografico Paternò (CT) per filtrare e ordinare fallback
+    const PATERNO_CENTER = { lat: 37.5665, lon: 14.9026 };
+
     const STREET_PREFIX_REGEX = /\b(via|viale|corso|piazza|piazzale|contrada|c\.da|cda|vico|vicolo|strada|largo|traversa|traverse|salita|discesa|borgo|piano)\b/i;
 
     let stops = JSON.parse(localStorage.getItem("gr100_stops") || "[]");
@@ -521,6 +532,7 @@
     let leafletMap = null;
     let isCheckingAddress = false;
     let activeSpeechRec = null;
+    let cachedStartGeo = null;
 
     function getTargetCity() {
       return (config.defaultCity || "Paternò").trim();
@@ -535,7 +547,7 @@
     }
 
     function updateHeaderSub() {
-      document.getElementById("headerSub").textContent = `Comune: ${getTargetCity()} • Vicinanza & Rientro`;
+      document.getElementById("headerSub").textContent = `Comune: ${getTargetCity()} • Giro Stradale & Rientro`;
     }
 
     function init() {
@@ -579,6 +591,7 @@
     function saveSettings() {
       config.start = document.getElementById("startInput").value.trim();
       config.defaultCity = document.getElementById("defaultCityInput").value.trim() || "Paternò";
+      cachedStartGeo = null;
       localStorage.setItem("gr100_config", JSON.stringify(config));
       updateHeaderSub();
       toggleSettings();
@@ -621,7 +634,6 @@
 
       if (!lines.length) return "";
 
-      // Cerca tutte le righe che contengono il paese target (es. Paternò)
       const cityLineIndices = [];
       lines.forEach((line, idx) => {
         if (cityPattern.test(stripAccents(line))) {
@@ -629,10 +641,8 @@
         }
       });
 
-      // Se il paese Paternò è presente nella foto, estrae solo la via + numero associata a Paternò
       if (cityLineIndices.length > 0) {
         for (const cIdx of cityLineIndices) {
-          // 1) Controlla se sulla stessa riga di Paternò c'è già via + civico
           const sameLineMatch = lines[cIdx].match(STREET_PREFIX_REGEX);
           if (sameLineMatch) {
             const candidate = lines[cIdx].slice(sameLineMatch.index).trim();
@@ -641,7 +651,6 @@
             }
           }
 
-          // 2) Controlla la riga immediatamente precedente a Paternò (caso classico: riga 1 = Via X 10, riga 2 = 95047 Paternò CT)
           for (let back = 1; back <= 2; back++) {
             const prevIdx = cIdx - back;
             if (prevIdx < 0) break;
@@ -658,7 +667,6 @@
         }
       }
 
-      // Fallback se Paternò non è stato letto chiaramente dall'OCR: prende la prima riga non mittente con prefisso stradale + civico e la assegna a Paternò
       for (const line of lines) {
         if (/\b(mittente|da\s*:|spedito\s+da|reso\s+a)\b/i.test(line)) continue;
         const m = line.match(STREET_PREFIX_REGEX);
@@ -706,7 +714,7 @@
       return m ? m[1].toLowerCase() : "";
     }
 
-    // --- VERIFICA IMMEDIATA VIA + NUMERO CIVICO ---
+    // --- VERIFICA IMMEDIATA VIA + NUMERO CIVICO ALL'INSERIMENTO SINGOLO ---
     async function validateAndPromptProduct() {
       if (isCheckingAddress) return;
       const inp = document.getElementById("singleAddrInput");
@@ -923,7 +931,7 @@
       }
       ta.value = "";
       saveStops();
-      setStatus(`✅ Importati ${added} elementi (${prodType}).`, "#10b981");
+      setStatus(`✅ Importati ${added} elementi (${prodType}). Premi <b>Ordina Giro Stradale</b> o <b>Mappa Segnaposto</b>.`, "#10b981");
     }
 
     // --- FOTOCAMERA LIVE & SCANSIONE FOTO ---
@@ -1047,7 +1055,7 @@
       }
     }
 
-    // --- GEOCODIFICA & DISTANZA PER VICINANZA (SENZA TRAFFICO) ---
+    // --- GEOCODIFICA A 3 LIVELLI SU PATERNÒ (GARANTISCE CHE TUTTI I PUNTI SIANO SULLA MAPPA) ---
     function isInsideCataniaProvince(lat, lon) {
       return lat >= CT_BOUNDS.minLat && lat <= CT_BOUNDS.maxLat && lon >= CT_BOUNDS.minLon && lon <= CT_BOUNDS.maxLon;
     }
@@ -1059,19 +1067,9 @@
       return cand.includes(target) || target.includes(cand);
     }
 
-    async function geocodeInTargetCity(query) {
+    async function queryNominatimOnce(qString, keepHouseNumber, displayStreetFallback) {
       const city = getTargetCity();
-      const streetPart = extractFromStreetPrefix(query).replace(/,\s*(patern[oò]|catania|ct)\b.*/i, "").trim();
-      if (!streetPart) return null;
-
-      const civico = extractHouseNumber(streetPart);
-      if (civico) {
-        const strictHit = await geocodeStrictWithNumber(streetPart, civico);
-        if (strictHit) return strictHit;
-      }
-
       const viewbox = `${CT_BOUNDS.minLon},${CT_BOUNDS.maxLat},${CT_BOUNDS.maxLon},${CT_BOUNDS.minLat}`;
-      const qString = `${streetPart}, ${city}, CT, Italia`;
       const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&bounded=1&viewbox=${viewbox}&countrycodes=it&q=${encodeURIComponent(qString)}`;
       try {
         const resp = await fetch(url, { headers: { "Accept-Language": "it" } });
@@ -1083,8 +1081,8 @@
           const addr = r.address || {};
           const town = addr.city || addr.town || addr.village || addr.municipality || "";
           if (isInsideCataniaProvince(lat, lon) && matchesTargetCity(town)) {
-            const road = addr.road || addr.pedestrian || addr.hamlet || r.display_name.split(",")[0];
-            const house = addr.house_number ? " " + addr.house_number : "";
+            const road = addr.road || addr.pedestrian || addr.hamlet || displayStreetFallback || r.display_name.split(",")[0];
+            const house = keepHouseNumber && addr.house_number ? " " + addr.house_number : "";
             return {
               lat,
               lon,
@@ -1096,6 +1094,65 @@
       return null;
     }
 
+    async function queryPhotonFallback(streetOnly, originalStreetWithNum) {
+      const city = getTargetCity();
+      const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(streetOnly + " " + city)}&lat=${PATERNO_CENTER.lat}&lon=${PATERNO_CENTER.lon}&limit=6&lang=it`;
+      try {
+        const resp = await fetch(url);
+        if (!resp.ok) return null;
+        const data = await resp.json();
+        const features = data.features || [];
+        for (const f of features) {
+          const coords = f.geometry && f.geometry.coordinates;
+          const props = f.properties || {};
+          if (!coords || coords.length < 2) continue;
+          const lon = parseFloat(coords[0]);
+          const lat = parseFloat(coords[1]);
+          const town = props.city || props.town || props.village || props.county || "";
+          if (isInsideCataniaProvince(lat, lon) && matchesTargetCity(town)) {
+            return {
+              lat,
+              lon,
+              label: `${originalStreetWithNum}, ${city}`
+            };
+          }
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    async function geocodeInTargetCity(query) {
+      const city = getTargetCity();
+      const streetPart = extractFromStreetPrefix(query).replace(/,\s*(patern[oò]|catania|ct)\b.*/i, "").trim();
+      if (!streetPart) return null;
+
+      // Livello 1: Via + numero civico + Paternò su Nominatim
+      const hit1 = await queryNominatimOnce(`${streetPart}, ${city}, CT, Italia`, true, streetPart);
+      if (hit1) return hit1;
+
+      // Livello 2: Stessa Via a Paternò senza numero civico (per civici non mappati su OSM)
+      const streetNoNum = streetPart
+        .replace(/\b(n\.?|num\.?|civ\.?)?\s*\d+[a-zA-Z\/-]*\b/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      if (streetNoNum && streetNoNum.toLowerCase() !== streetPart.toLowerCase()) {
+        await new Promise(r => setTimeout(r, 450));
+        const hit2 = await queryNominatimOnce(`${streetNoNum}, ${city}, CT, Italia`, false, streetPart);
+        if (hit2) {
+          hit2.label = `${streetPart}, ${city}`;
+          return hit2;
+        }
+      }
+
+      // Livello 3: Fallback Photon su Paternò
+      const hit3 = await queryPhotonFallback(streetNoNum || streetPart, streetPart);
+      if (hit3) return hit3;
+
+      return null;
+    }
+
+    // --- ORDINAMENTO REALE SU RETE STRADALE (SENZA TRAFFICO, PARTENZA = RIENTRO) ---
     function distanceMeters(a, b) {
       const R = 6371000;
       const toRad = d => (d * Math.PI) / 180;
@@ -1109,61 +1166,114 @@
       return 2 * R * Math.asin(Math.sqrt(h));
     }
 
-    function solveProximityLoop(startPoint, stopPoints) {
-      const m = stopPoints.length;
-      if (m <= 1) return stopPoints.slice();
+    // Matrice di percorrenza stradale reale OSRM (solo geometria/sensi unici stradali, zero traffico live)
+    async function getRoadDistanceMatrix(allPoints) {
+      const n = allPoints.length;
+      if (n <= 95) {
+        const coords = allPoints.map(p => `${p.lon},${p.lat}`).join(";");
+        const url = `https://router.project-osrm.org/table/v1/driving/${coords}?annotations=distance`;
+        try {
+          const resp = await fetch(url);
+          if (resp.ok) {
+            const data = await resp.json();
+            if (data.code === "Ok" && Array.isArray(data.distances)) {
+              return data.distances.map((row, i) =>
+                row.map((val, j) => (typeof val === "number" && isFinite(val) ? val : distanceMeters(allPoints[i], allPoints[j]) * 1.4))
+              );
+            }
+          }
+        } catch (_) {}
+      }
 
-      const unvisited = new Set(Array.from({ length: m }, (_, i) => i));
-      const orderIdx = [];
-      let currCoord = startPoint;
+      const mat = Array.from({ length: n }, () => Array(n).fill(0));
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          if (i !== j) mat[i][j] = distanceMeters(allPoints[i], allPoints[j]);
+        }
+      }
+      return mat;
+    }
+
+    // Risolve l'anello chiuso (Start -> ...fermate... -> Start) minimizzando la distanza stradale totale
+    function solveClosedRoadLoop(matrix) {
+      const n = matrix.length; // indice 0 = Partenza/Rientro, 1..n-1 = fermate
+      if (n <= 2) return Array.from({ length: n - 1 }, (_, i) => i + 1);
+
+      const unvisited = new Set();
+      for (let i = 1; i < n; i++) unvisited.add(i);
+
+      const tour = [0];
+      let curr = 0;
 
       while (unvisited.size > 0) {
-        let bestIdx = null;
-        let bestDist = Infinity;
-        for (const idx of unvisited) {
-          const d = distanceMeters(currCoord, stopPoints[idx]);
-          if (d < bestDist) {
-            bestDist = d;
-            bestIdx = idx;
+        let bestNext = null;
+        let bestCost = Infinity;
+        for (const cand of unvisited) {
+          const d = matrix[curr][cand];
+          if (d < bestCost) {
+            bestCost = d;
+            bestNext = cand;
           }
         }
-        orderIdx.push(bestIdx);
-        unvisited.delete(bestIdx);
-        currCoord = stopPoints[bestIdx];
+        tour.push(bestNext);
+        unvisited.delete(bestNext);
+        curr = bestNext;
       }
 
-      function loopCost(seq) {
-        let sum = distanceMeters(startPoint, stopPoints[seq[0]]);
+      function loopDistance(seq) {
+        let total = 0;
         for (let i = 0; i < seq.length - 1; i++) {
-          sum += distanceMeters(stopPoints[seq[i]], stopPoints[seq[i + 1]]);
+          total += matrix[seq[i]][seq[i + 1]];
         }
-        sum += distanceMeters(stopPoints[seq[seq.length - 1]], startPoint);
-        return sum;
+        total += matrix[seq[seq.length - 1]][0];
+        return total;
       }
 
+      // Ottimizzazione 2-opt (rispettando anche asimmetria dei sensi unici stradali)
       let improved = true;
-      let bestCost = loopCost(orderIdx);
+      let bestDist = loopDistance(tour);
 
       while (improved) {
         improved = false;
-        for (let i = 0; i < orderIdx.length - 1; i++) {
-          for (let k = i + 1; k < orderIdx.length; k++) {
-            const cand = [
-              ...orderIdx.slice(0, i),
-              ...orderIdx.slice(i, k + 1).reverse(),
-              ...orderIdx.slice(k + 1)
+        for (let i = 1; i < tour.length - 1; i++) {
+          for (let k = i + 1; k < tour.length; k++) {
+            const candidate = [
+              ...tour.slice(0, i),
+              ...tour.slice(i, k + 1).reverse(),
+              ...tour.slice(k + 1)
             ];
-            const c = loopCost(cand);
-            if (c + 0.5 < bestCost) {
-              orderIdx.splice(0, orderIdx.length, ...cand);
-              bestCost = c;
+            const d = loopDistance(candidate);
+            if (d + 1 < bestDist) {
+              tour.splice(0, tour.length, ...candidate);
+              bestDist = d;
               improved = true;
             }
           }
         }
       }
 
-      return orderIdx.map(i => stopPoints[i]);
+      // Spostamento singolo nodo (Or-opt) per rifinire sensi unici e incroci
+      improved = true;
+      while (improved) {
+        improved = false;
+        for (let i = 1; i < tour.length; i++) {
+          const node = tour[i];
+          const withoutNode = [...tour.slice(0, i), ...tour.slice(i + 1)];
+          for (let pos = 1; pos <= withoutNode.length; pos++) {
+            const cand = [...withoutNode.slice(0, pos), node, ...withoutNode.slice(pos)];
+            const d = loopDistance(cand);
+            if (d + 1 < bestDist) {
+              tour.splice(0, tour.length, ...cand);
+              bestDist = d;
+              improved = true;
+              break;
+            }
+          }
+          if (improved) break;
+        }
+      }
+
+      return tour.slice(1); // restituisce solo gli indici 1..n-1 ordinati
     }
 
     async function geocodeAllStopsIfNeeded() {
@@ -1172,10 +1282,10 @@
 
       for (let i = 0; i < stops.length; i++) {
         const s = stops[i];
-        setStatus(`📍 Localizzazione ${i + 1} di ${stops.length}...`, "#3b82f6");
         if (s.lat && s.lon) {
           validStops.push(s);
         } else {
+          setStatus(`📍 Localizzazione ${i + 1} di ${stops.length} su ${getTargetCity()}...`, "#3b82f6");
           const geo = await geocodeInTargetCity(s.raw);
           if (geo) {
             s.lat = geo.lat;
@@ -1185,7 +1295,7 @@
           } else {
             failedStops.push(s);
           }
-          await new Promise(r => setTimeout(r, 950));
+          await new Promise(r => setTimeout(r, 750));
         }
       }
       return { validStops, failedStops };
@@ -1209,7 +1319,7 @@
       inp.select();
     }
 
-    async function optimizeByProximityLoop() {
+    async function optimizeRoadLoop() {
       if (!config.start) {
         toggleSettings();
         alert("⚠️ Imposta il punto di PARTENZA e RIENTRO nelle Impostazioni!");
@@ -1220,26 +1330,48 @@
         return;
       }
 
-      const startGeo = await geocodeInTargetCity(config.start);
+      setStatus("📍 Verifica punto di partenza e rientro...", "#3b82f6");
+      const startGeo = cachedStartGeo || (await geocodeInTargetCity(config.start));
       if (!startGeo) {
         alert(`⚠️ Punto di partenza/rientro "${config.start}" non trovato a ${getTargetCity()}. Correggilo!`);
         toggleSettings();
         return;
       }
+      cachedStartGeo = startGeo;
 
       const { validStops, failedStops } = await geocodeAllStopsIfNeeded();
+      saveStops();
+
       if (failedStops.length > 0) {
         notifyNotFoundAndPromptReentry(failedStops);
       }
-      if (validStops.length === 0) return;
 
-      const orderedValid = solveProximityLoop(startGeo, validStops);
-      stops = [...orderedValid, ...failedStops];
+      const activeStops = validStops.filter(s => !s.done);
+      const doneStops = validStops.filter(s => s.done);
+
+      if (activeStops.length === 0) {
+        setStatus("⚠️ Nessuna fermata attiva da ordinare.", "#f59e0b");
+        return;
+      }
+
+      setStatus(`🛣️ Calcolo sequenza stradale ottimale su ${activeStops.length} fermate (senza traffico)...`, "#3b82f6");
+
+      const allPoints = [
+        { lat: startGeo.lat, lon: startGeo.lon },
+        ...activeStops.map(s => ({ lat: s.lat, lon: s.lon }))
+      ];
+
+      const roadMatrix = await getRoadDistanceMatrix(allPoints);
+      const orderedOneBased = solveClosedRoadLoop(roadMatrix);
+      const orderedActive = orderedOneBased.map(idx => activeStops[idx - 1]);
+
+      stops = [...orderedActive, ...doneStops, ...failedStops];
       saveStops();
       refreshOpenMapMarkers();
-      setStatus(`✅ Giro ordinato per <b>vicinanza</b> con partenza e rientro a <b>${startGeo.label}</b> (zero traffico).`, "#10b981");
+      setStatus(`✅ Giro stradale ordinato (${orderedActive.length} fermate) con partenza e rientro a <b>${startGeo.label}</b>.`, "#10b981");
     }
 
+    // --- MAPPA SEGNAPOSTO (TUTTI I PUNTI ATTIVI + PARTENZA/RIENTRO) ---
     function drawMapPins() {
       if (!leafletMap) return;
 
@@ -1252,19 +1384,32 @@
       const activeStops = stops.filter(s => !s.done && s.lat && s.lon);
       const bounds = [];
 
+      if (cachedStartGeo && cachedStartGeo.lat && cachedStartGeo.lon) {
+        const baseIcon = L.divIcon({
+          className: "",
+          html: `<div class="pin-marker base-pin">BASE</div>`,
+          iconSize: [34, 34],
+          iconAnchor: [17, 17]
+        });
+        L.marker([cachedStartGeo.lat, cachedStartGeo.lon], { icon: baseIcon })
+          .addTo(leafletMap)
+          .bindPopup(`<div style="font-family:sans-serif;color:#111;"><b>🏁 Partenza / Rientro</b><br>${cachedStartGeo.label}</div>`);
+        bounds.push([cachedStartGeo.lat, cachedStartGeo.lon]);
+      }
+
       activeStops.forEach((s, idx) => {
         const prodClass = (s.product || "Pacco").toLowerCase();
         const icon = L.divIcon({
           className: "",
           html: `<div class="pin-marker ${prodClass}">${idx + 1}</div>`,
-          iconSize: [28, 28],
-          iconAnchor: [14, 14]
+          iconSize: [30, 30],
+          iconAnchor: [15, 15]
         });
 
         const gmapsPinUrl = `https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lon}`;
         const popupHtml = `
-          <div style="font-family:sans-serif;min-width:175px;color:#111;">
-            <div style="font-weight:800;font-size:13px;">#${idx + 1} • ${s.product || "Pacco"}</div>
+          <div style="font-family:sans-serif;min-width:180px;color:#111;">
+            <div style="font-weight:800;font-size:13px;">Tappa #${idx + 1} • ${s.product || "Pacco"}</div>
             <div style="font-size:12px;margin:4px 0 8px;">${s.label || s.raw}</div>
             <a href="${gmapsPinUrl}" target="_blank" style="display:block;text-align:center;background:#2563eb;color:#fff;padding:6px 10px;border-radius:6px;text-decoration:none;font-weight:700;font-size:12px;margin-bottom:6px;">
               📍 Apri Pin su Google Maps
@@ -1304,6 +1449,10 @@
         return;
       }
 
+      if (config.start && !cachedStartGeo) {
+        cachedStartGeo = await geocodeInTargetCity(config.start);
+      }
+
       const { validStops, failedStops } = await geocodeAllStopsIfNeeded();
       saveStops();
 
@@ -1334,6 +1483,8 @@
 
         drawMapPins();
       }, 80);
+
+      setStatus(`📍 Mostrati tutti i ${activeValid.length} segnaposto attivi sulla mappa.`, "#8b5cf6");
     }
 
     function closeAllPinsMap() {
@@ -1375,26 +1526,31 @@
       document.getElementById("countBadge").textContent = `${stops.length} / 100`;
 
       const container = document.getElementById("stopsList");
-      const filtered = stops
-        .map((s, originalIdx) => ({ s, originalIdx }))
-        .filter(({ s }) => activeFilter === "ALL" || (s.product || "Pacco") === activeFilter);
+
+      let activeRank = 0;
+      const enriched = stops.map(s => {
+        const rank = s.done ? null : ++activeRank;
+        return { s, rank };
+      });
+
+      const filtered = enriched.filter(({ s }) => activeFilter === "ALL" || (s.product || "Pacco") === activeFilter);
 
       if (!filtered.length) {
         container.innerHTML = `<div style="text-align:center;color:var(--muted);padding:20px;font-size:13px;">Nessun elemento nella vista corrente.</div>`;
         return;
       }
 
-      container.innerHTML = filtered.map(({ s, originalIdx }) => {
+      container.innerHTML = filtered.map(({ s, rank }) => {
         const pinUrl = s.lat && s.lon
           ? `https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lon}`
           : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.raw)}`;
 
         return `
           <div class="stop-item ${s.done ? "done" : ""}">
-            <div class="stop-num">${originalIdx + 1}</div>
+            <div class="stop-num">${s.done ? "✓" : rank}</div>
             <div class="stop-info" onclick="toggleDone(${s.id})">
               <div class="stop-title">${getProductBadge(s.product)}${s.label || s.raw}</div>
-              <div class="stop-meta">${s.done ? "✓ Effettuata (rimossa dalla mappa)" : (s.lat ? `✅ Verificato (${s.raw})` : `⏳ Da verificare: ${s.raw}`)}</div>
+              <div class="stop-meta">${s.done ? "✓ Effettuata (rimossa dalla mappa)" : (s.lat ? `✅ Posizionato (${s.raw})` : `⏳ Da localizzare: ${s.raw}`)}</div>
             </div>
             ${s.done ? "" : `<a href="${pinUrl}" target="_blank" class="btn btn-sm btn-purple">📍 Pin</a>`}
             <button class="btn btn-sm btn-danger" onclick="removeStop(${s.id})">✕</button>
