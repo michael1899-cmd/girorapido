@@ -197,13 +197,13 @@
     }
     .scan-frame {
       position: absolute;
-      top: 22%;
-      left: 8%;
-      right: 8%;
-      bottom: 22%;
+      top: 18%;
+      left: 6%;
+      right: 6%;
+      bottom: 18%;
       border: 2px dashed #10b981;
       border-radius: 10px;
-      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.38);
       pointer-events: none;
       display: flex;
       align-items: flex-end;
@@ -211,7 +211,7 @@
       padding-bottom: 6px;
     }
     .scan-frame span {
-      background: rgba(11, 17, 32, 0.85);
+      background: rgba(11, 17, 32, 0.88);
       color: #6ee7b7;
       font-size: 11px;
       font-weight: 700;
@@ -340,7 +340,7 @@
   <header>
     <div>
       <h1>GiroRapido 100</h1>
-      <div id="headerSub" class="sub">Comune: Paternò • Fotocamera & Segnaposto</div>
+      <div id="headerSub" class="sub">Comune: Paternò • Vicinanza & Rientro</div>
     </div>
     <button class="btn btn-sm" onclick="toggleSettings()">⚙️ Impostazioni</button>
   </header>
@@ -355,25 +355,19 @@
         <button class="btn btn-sm" onclick="toggleSettings()">Chiudi</button>
       </div>
 
-      <label>📍 Indirizzo di PARTENZA</label>
+      <label>📍 Punto di PARTENZA e RIENTRO</label>
       <input id="startInput" type="text" placeholder="Es. Via Vittorio Emanuele 120, Paternò" />
 
-      <label>🏁 Indirizzo di ARRIVO (vuoto = rientro alla Partenza)</label>
-      <input id="endInput" type="text" placeholder="Lascia vuoto per giro ad anello o inserisci arrivo" />
-
-      <label>🏘️ Comune di consegna (forzato su tutti i pacchi)</label>
+      <label>🏘️ Paese / Comune target nella scansione</label>
       <input id="defaultCityInput" type="text" placeholder="Es. Paternò" value="Paternò" />
-
-      <label>🔑 TomTom API Key (opzionale)</label>
-      <input id="tomtomKeyInput" type="password" placeholder="Opzionale" />
 
       <button class="btn btn-green btn-full" onclick="saveSettings()">💾 Salva Impostazioni</button>
     </div>
 
-    <!-- INSERIMENTO & SCANSIONE -->
+    <!-- INSERIMENTO & SCANSIONE FOTO -->
     <div class="card">
       <div class="pill-tabs">
-        <button id="tabScan" class="btn active" onclick="switchTab('scan')">📷 Scansione</button>
+        <button id="tabScan" class="btn active" onclick="switchTab('scan')">📷 Scansione Foto</button>
         <button id="tabBulk" class="btn" onclick="switchTab('bulk')">📋 Lista Multipla</button>
       </div>
 
@@ -390,11 +384,11 @@
         <div id="cameraBox" class="camera-box hidden" style="margin-top:10px;">
           <video id="liveVideo" autoplay playsinline muted></video>
           <div class="scan-frame">
-            <span>Allinea Via / Contrada / Piazza / Vico e premi Scansiona</span>
+            <span>Inquadra l'etichetta con PATERNÒ: verrà presa solo via + numero di Paternò</span>
           </div>
           <div class="camera-controls">
             <button class="btn btn-green" style="flex:2;padding:13px;font-size:15px;" onclick="captureAndScanFrame()">
-              📸 Scansiona Ora
+              📸 Scansiona Foto
             </button>
             <button class="btn btn-danger" style="flex:1;" onclick="closeLiveCamera()">
               Chiudi
@@ -405,13 +399,13 @@
         <input type="file" id="fallbackCameraInput" accept="image/*" capture="environment" onchange="handleFallbackPhoto(event)" />
 
         <div style="margin-top:10px;">
-          <label>Indirizzo completo di numero civico (Via, Contrada, Piazza, Vico...):</label>
+          <label>Via e numero civico riconosciuti per Paternò:</label>
           <div class="row">
             <input
               id="singleAddrInput"
               type="text"
               style="flex:1;margin:0;"
-              placeholder="Es. Via Circumvallazione 210"
+              placeholder="Es. Via Circumvallazione 210, Paternò"
               oninput="clearAddressFieldError()"
               onkeydown="if(event.key==='Enter'){event.preventDefault();validateAndPromptProduct();}"
             />
@@ -423,7 +417,7 @@
         <div id="ocrDebugBox" class="ocr-raw hidden"></div>
 
         <div id="productPromptBox" class="product-prompt hidden">
-          <div style="font-size:12px;color:#9ca3af;">Indirizzo verificato:</div>
+          <div style="font-size:12px;color:#9ca3af;">Indirizzo verificato per Paternò:</div>
           <div id="pendingAddrText" style="font-size:15px;font-weight:800;color:#fff;margin:2px 0 6px;"></div>
 
           <div class="mic-banner">
@@ -433,7 +427,7 @@
             </button>
           </div>
 
-          <div style="font-size:13px;font-weight:700;color:#6ee7b7;">Oppure scegli toccando:</div>
+          <div style="font-size:13px;font-weight:700;color:#6ee7b7;">Oppure aggiungi subito toccando:</div>
           <div class="product-grid">
             <button class="prod-btn pacco" onclick="confirmAddWithProduct('Pacco')">
               <span>📦</span>
@@ -470,17 +464,18 @@
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <div>
-          <strong>📦 Fermate: <span id="countBadge" class="badge">0 / 100</span></strong>
+          <strong>📦 Fermate attive: <span id="activeCountBadge" class="badge">0</span></strong>
+          <span id="countBadge" class="badge" style="margin-left:4px;">0 / 100</span>
         </div>
         <button class="btn btn-danger btn-sm" onclick="clearAll()">🗑️ Svuota</button>
       </div>
 
       <div class="row" style="margin-bottom:10px;">
-        <button class="btn btn-green" style="flex:1;padding:13px;font-size:15px;" onclick="optimizeRoute()">
-          🧭 Ordina Giro
+        <button class="btn btn-green" style="flex:1;padding:13px;font-size:15px;" onclick="optimizeByProximityLoop()">
+          🧭 Ordina per Vicinanza
         </button>
         <button class="btn btn-purple" style="flex:1;padding:13px;font-size:15px;" onclick="openAllPinsMap()">
-          📍 Tutti i Segnaposto
+          📍 Mappa Segnaposto
         </button>
       </div>
 
@@ -496,12 +491,12 @@
     </div>
   </div>
 
-  <!-- MODALE MAPPA SEGNAPOSTO -->
+  <!-- MODALE MAPPA SEGNAPOSTO (SOLO FERMATE NON EFFETTUATE) -->
   <div id="pinsMapModal" class="map-modal hidden">
     <div class="map-modal-header">
       <div>
-        <strong id="mapModalTitle" style="font-size:15px;">📍 Segnaposto Consegne</strong>
-        <div style="font-size:11px;color:#9ca3af;">Tocca un numero per aprire il punto su Google Maps</div>
+        <strong id="mapModalTitle" style="font-size:15px;">📍 Segnaposto Attivi</strong>
+        <div style="font-size:11px;color:#9ca3af;">Le fermate completate vengono rimosse dalla mappa</div>
       </div>
       <button class="btn btn-danger btn-sm" onclick="closeAllPinsMap()">✕ Chiudi Mappa</button>
     </div>
@@ -519,7 +514,7 @@
     const STREET_PREFIX_REGEX = /\b(via|viale|corso|piazza|piazzale|contrada|c\.da|cda|vico|vicolo|strada|largo|traversa|traverse|salita|discesa|borgo|piano)\b/i;
 
     let stops = JSON.parse(localStorage.getItem("gr100_stops") || "[]");
-    let config = JSON.parse(localStorage.getItem("gr100_config") || '{"start":"","end":"","defaultCity":"Paternò","tomtomKey":""}');
+    let config = JSON.parse(localStorage.getItem("gr100_config") || '{"start":"","defaultCity":"Paternò"}');
     let pendingAddressObj = null;
     let activeFilter = "ALL";
     let videoStream = null;
@@ -531,15 +526,21 @@
       return (config.defaultCity || "Paternò").trim();
     }
 
+    function stripAccents(str) {
+      return (str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function escapeRegExp(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
     function updateHeaderSub() {
-      document.getElementById("headerSub").textContent = `Comune: ${getTargetCity()} • Fotocamera & Segnaposto`;
+      document.getElementById("headerSub").textContent = `Comune: ${getTargetCity()} • Vicinanza & Rientro`;
     }
 
     function init() {
       document.getElementById("startInput").value = config.start || "";
-      document.getElementById("endInput").value = config.end || "";
       document.getElementById("defaultCityInput").value = config.defaultCity || "Paternò";
-      document.getElementById("tomtomKeyInput").value = config.tomtomKey || "";
       updateHeaderSub();
       renderStops();
     }
@@ -577,13 +578,11 @@
 
     function saveSettings() {
       config.start = document.getElementById("startInput").value.trim();
-      config.end = document.getElementById("endInput").value.trim();
       config.defaultCity = document.getElementById("defaultCityInput").value.trim() || "Paternò";
-      config.tomtomKey = document.getElementById("tomtomKeyInput").value.trim();
       localStorage.setItem("gr100_config", JSON.stringify(config));
       updateHeaderSub();
       toggleSettings();
-      setStatus(`✅ Impostazioni salvate. Comune bloccato su <b>${getTargetCity()}</b>.`, "#10b981");
+      setStatus(`✅ Salvato: partenza/rientro e comune <b>${getTargetCity()}</b>.`, "#10b981");
     }
 
     function switchTab(tab) {
@@ -610,6 +609,70 @@
       renderStops();
     }
 
+    // --- ESTRAZIONE MIRATA SU PATERNÒ (IGNORA TUTTE LE ALTRE VIE NELLA FOTO) ---
+    function extractPaternoAddressFromPhotoText(rawText) {
+      const city = getTargetCity();
+      const cityPattern = new RegExp(`\\b${escapeRegExp(stripAccents(city))}\\b`, "i");
+
+      const lines = rawText
+        .split(/\n+/)
+        .map(l => l.replace(/[^a-zA-Z0-9àèéìòùÀÈÉÌÒÙ'.,\-\/\s]/g, " ").replace(/\s+/g, " ").trim())
+        .filter(l => l.length > 1);
+
+      if (!lines.length) return "";
+
+      // Cerca tutte le righe che contengono il paese target (es. Paternò)
+      const cityLineIndices = [];
+      lines.forEach((line, idx) => {
+        if (cityPattern.test(stripAccents(line))) {
+          cityLineIndices.push(idx);
+        }
+      });
+
+      // Se il paese Paternò è presente nella foto, estrae solo la via + numero associata a Paternò
+      if (cityLineIndices.length > 0) {
+        for (const cIdx of cityLineIndices) {
+          // 1) Controlla se sulla stessa riga di Paternò c'è già via + civico
+          const sameLineMatch = lines[cIdx].match(STREET_PREFIX_REGEX);
+          if (sameLineMatch) {
+            const candidate = lines[cIdx].slice(sameLineMatch.index).trim();
+            if (/\b\d+[a-zA-Z\/-]*\b/.test(candidate)) {
+              return `${candidate}, ${city}`;
+            }
+          }
+
+          // 2) Controlla la riga immediatamente precedente a Paternò (caso classico: riga 1 = Via X 10, riga 2 = 95047 Paternò CT)
+          for (let back = 1; back <= 2; back++) {
+            const prevIdx = cIdx - back;
+            if (prevIdx < 0) break;
+            const prevLine = lines[prevIdx];
+            if (/\b(mittente|da\s*:|spedito\s+da|reso\s+a)\b/i.test(prevLine)) continue;
+            const m = prevLine.match(STREET_PREFIX_REGEX);
+            if (m) {
+              const streetAndNum = prevLine.slice(m.index).trim();
+              if (/\b\d+[a-zA-Z\/-]*\b/.test(streetAndNum)) {
+                return `${streetAndNum}, ${city}`;
+              }
+            }
+          }
+        }
+      }
+
+      // Fallback se Paternò non è stato letto chiaramente dall'OCR: prende la prima riga non mittente con prefisso stradale + civico e la assegna a Paternò
+      for (const line of lines) {
+        if (/\b(mittente|da\s*:|spedito\s+da|reso\s+a)\b/i.test(line)) continue;
+        const m = line.match(STREET_PREFIX_REGEX);
+        if (m) {
+          const streetAndNum = line.slice(m.index).trim();
+          if (/\b\d+[a-zA-Z\/-]*\b/.test(streetAndNum)) {
+            return `${streetAndNum}, ${city}`;
+          }
+        }
+      }
+
+      return "";
+    }
+
     function extractFromStreetPrefix(text) {
       const cleaned = text.replace(/\s+/g, " ").trim();
       const match = cleaned.match(STREET_PREFIX_REGEX);
@@ -628,11 +691,10 @@
 
       if (!clean) return "";
       const city = getTargetCity();
-      const lower = clean.toLowerCase();
-      const cityLower = city.toLowerCase();
-      const cityNoAccent = cityLower.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      const lowerNoAcc = stripAccents(clean);
+      const cityNoAcc = stripAccents(city);
 
-      if (!lower.includes(cityLower) && !lower.includes(cityNoAccent)) {
+      if (!lowerNoAcc.includes(cityNoAcc)) {
         clean += `, ${city}`;
       }
       return clean;
@@ -644,7 +706,7 @@
       return m ? m[1].toLowerCase() : "";
     }
 
-    // --- CONTROLLO IMMEDIATO VIA + NUMERO CIVICO ALL'INSERIMENTO ---
+    // --- VERIFICA IMMEDIATA VIA + NUMERO CIVICO ---
     async function validateAndPromptProduct() {
       if (isCheckingAddress) return;
       const inp = document.getElementById("singleAddrInput");
@@ -654,7 +716,7 @@
       clearAddressFieldError();
 
       if (!val) {
-        showAddressFieldError("Inserisci una via con il numero civico!");
+        showAddressFieldError("Inserisci via e numero civico per Paternò!");
         return;
       }
       if (stops.length >= 100) {
@@ -666,20 +728,20 @@
       const civico = extractHouseNumber(normalized);
 
       if (!civico) {
-        showAddressFieldError(`Manca il numero civico in "${val}". Inserisci via e numero civico!`);
+        showAddressFieldError(`Manca il numero civico in "${val}". Correggi l'indirizzo!`);
         return;
       }
 
       isCheckingAddress = true;
       btnNext.disabled = true;
       btnNext.textContent = "Verifica...";
-      setStatus(`🔍 Controllo esistenza di <b>${normalized}</b>...`, "#3b82f6");
+      setStatus(`🔍 Controllo "${normalized}"...`, "#3b82f6");
 
       try {
         const geo = await geocodeStrictWithNumber(normalized, civico);
         if (!geo) {
-          showAddressFieldError(`Via o numero civico "${val}" non esistente o errato a ${getTargetCity()}.`);
-          setStatus(`❌ Indirizzo non valido: correggi via o numero civico.`, "#ef4444");
+          showAddressFieldError(`Indirizzo "${val}" non esistente o errato a ${getTargetCity()}.`);
+          setStatus(`❌ Indirizzo non valido: correggilo qui sotto.`, "#ef4444");
           return;
         }
 
@@ -692,8 +754,8 @@
 
         document.getElementById("pendingAddrText").textContent = geo.label || normalized;
         document.getElementById("productPromptBox").classList.remove("hidden");
-        document.getElementById("micStatusText").textContent = `🎤 Premi "Apri Microfono" e di' la tipologia`;
-        setStatus(`✅ Indirizzo confermato: <b>${geo.label || normalized}</b>. Indica la tipologia a voce o con i tasti.`, "#10b981");
+        document.getElementById("micStatusText").textContent = `🎤 Di' "Pacco", "Raccomandata" o "Prioritario"`;
+        setStatus(`✅ Indirizzo valido per ${getTargetCity()}: <b>${geo.label || normalized}</b>.`, "#10b981");
       } finally {
         isCheckingAddress = false;
         btnNext.disabled = false;
@@ -723,9 +785,7 @@
           const foundNum = (addr.house_number || "").toLowerCase().trim();
 
           if (isInsideCataniaProvince(lat, lon) && matchesTargetCity(town)) {
-            if (!foundNum) {
-              return null;
-            }
+            if (!foundNum) return null;
             if (foundNum === expectedCivico || foundNum.startsWith(expectedCivico)) {
               const road = addr.road || addr.pedestrian || addr.hamlet || r.display_name.split(",")[0];
               return {
@@ -741,14 +801,14 @@
       return null;
     }
 
-    // --- MICROFONO VOCALE PER SCEGLIERE PACCO / RACCOMANDATA / PRIORITARIO ---
+    // --- MICROFONO VOCALE TIPOLOGIA ---
     function startVoiceProductRecognition() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       const statusEl = document.getElementById("micStatusText");
       const btnMic = document.getElementById("btnMic");
 
       if (!SpeechRec) {
-        alert("⚠️ Il microfono vocale non è supportato su questo browser/dispositivo. Usa i pulsanti qui sotto!");
+        alert("⚠️ Microfono vocale non supportato su questo browser. Tocca uno dei pulsanti qui sotto.");
         return;
       }
 
@@ -771,27 +831,22 @@
         spoken = spoken.toLowerCase().trim();
 
         let detectedType = null;
-        if (spoken.includes("raccomandat")) {
-          detectedType = "Raccomandata";
-        } else if (spoken.includes("prioritari")) {
-          detectedType = "Prioritario";
-        } else if (spoken.includes("pacc")) {
-          detectedType = "Pacco";
-        }
+        if (spoken.includes("raccomandat")) detectedType = "Raccomandata";
+        else if (spoken.includes("prioritari")) detectedType = "Prioritario";
+        else if (spoken.includes("pacc")) detectedType = "Pacco";
 
         if (detectedType) {
-          statusEl.textContent = `✅ Riconosciuto "${spoken}" → ${detectedType}`;
           confirmAddWithProduct(detectedType);
         } else {
-          statusEl.textContent = `⚠️ Ho sentito "${spoken}". Ripeti: Pacco, Raccomandata o Prioritario`;
-          alert(`⚠️ Non ho riconosciuto il tipo di prodotto da "${spoken}". Di' Pacco, Raccomandata o Prioritario oppure tocca il pulsante.`);
+          statusEl.textContent = `⚠️ Sentito "${spoken}". Ripeti Pacco, Raccomandata o Prioritario.`;
+          alert(`⚠️ Non ho riconosciuto "${spoken}". Di' Pacco, Raccomandata o Prioritario.`);
         }
       };
 
       rec.onerror = (ev) => {
-        statusEl.textContent = "🎤 Microfono non attivo o permesso negato. Puoi usare i pulsanti qui sotto.";
+        statusEl.textContent = "🎤 Microfono non disponibile. Usa i pulsanti qui sotto.";
         if (ev.error === "not-allowed") {
-          alert("⚠️ Consenti l'accesso al microfono nelle impostazioni del browser per usare il comando vocale.");
+          alert("⚠️ Consenti l'accesso al microfono nelle impostazioni del browser.");
         }
       };
 
@@ -800,9 +855,7 @@
         if (btnMic) btnMic.textContent = "🎤 Apri Microfono";
       };
 
-      try {
-        rec.start();
-      } catch (_) {
+      try { rec.start(); } catch (_) {
         activeSpeechRec = null;
         btnMic.textContent = "🎤 Apri Microfono";
       }
@@ -841,7 +894,8 @@
       document.getElementById("productPromptBox").classList.add("hidden");
       document.getElementById("ocrDebugBox").classList.add("hidden");
       saveStops();
-      setStatus(`✅ Aggiunto <b>${productType}</b>: <b>${stops[stops.length - 1].label || stops[stops.length - 1].raw}</b>.`, "#10b981");
+      refreshOpenMapMarkers();
+      setStatus(`✅ Tappa aggiunta (<b>${productType}</b>): <b>${stops[stops.length - 1].label || stops[stops.length - 1].raw}</b>.`, "#10b981");
     }
 
     function addBulkAddresses() {
@@ -869,10 +923,10 @@
       }
       ta.value = "";
       saveStops();
-      setStatus(`✅ Importati ${added} elementi (${prodType}) su <b>${getTargetCity()}</b>.`, "#10b981");
+      setStatus(`✅ Importati ${added} elementi (${prodType}).`, "#10b981");
     }
 
-    // --- FOTOCAMERA LIVE & SCANSIONE MANUALE ---
+    // --- FOTOCAMERA LIVE & SCANSIONE FOTO ---
     async function openLiveCamera() {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         document.getElementById("fallbackCameraInput").click();
@@ -888,7 +942,7 @@
         await video.play();
         document.getElementById("cameraBox").classList.remove("hidden");
         document.getElementById("btnOpenCamera").classList.add("hidden");
-        setStatus("📷 Inquadra la riga con Via / Contrada / Piazza / Vico + numero e premi <b>Scansiona Ora</b>.", "#3b82f6");
+        setStatus("📷 Inquadra l'etichetta e premi <b>Scansiona Foto</b>.", "#3b82f6");
       } catch (err) {
         document.getElementById("fallbackCameraInput").click();
       }
@@ -909,16 +963,16 @@
 
       const vw = video.videoWidth;
       const vh = video.videoHeight;
-      const cropX = Math.round(vw * 0.06);
-      const cropY = Math.round(vh * 0.18);
-      const cropW = Math.round(vw * 0.88);
-      const cropH = Math.round(vh * 0.64);
+      const cropX = Math.round(vw * 0.05);
+      const cropY = Math.round(vh * 0.16);
+      const cropW = Math.round(vw * 0.90);
+      const cropH = Math.round(vh * 0.68);
 
       const canvas = document.createElement("canvas");
       canvas.width = cropW;
       canvas.height = cropH;
       const ctx = canvas.getContext("2d");
-      ctx.filter = "grayscale(100%) contrast(180%) brightness(105%)";
+      ctx.filter = "grayscale(100%) contrast(185%) brightness(105%)";
       ctx.drawImage(video, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
 
       const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
@@ -934,7 +988,7 @@
       const url = URL.createObjectURL(file);
       img.onload = async () => {
         URL.revokeObjectURL(url);
-        const maxDim = 1300;
+        const maxDim = 1400;
         let w = img.width, h = img.height;
         if (w > maxDim || h > maxDim) {
           const s = Math.min(maxDim / w, maxDim / h);
@@ -945,9 +999,9 @@
         canvas.width = w;
         canvas.height = h;
         const ctx = canvas.getContext("2d");
-        ctx.filter = "grayscale(100%) contrast(175%)";
+        ctx.filter = "grayscale(100%) contrast(180%)";
         ctx.drawImage(img, 0, 0, w, h);
-        await processOcrDataUrl(canvas.toDataURL("image/jpeg", 0.9));
+        await processOcrDataUrl(canvas.toDataURL("image/jpeg", 0.92));
       };
       img.src = url;
       e.target.value = "";
@@ -957,7 +1011,7 @@
       const promise = Tesseract.recognize(dataUrl, "eng", {
         logger: m => {
           if (m.status === "recognizing text" && typeof m.progress === "number") {
-            setStatus(`🔍 Lettura testo: ${Math.round(m.progress * 100)}%...`, "#f59e0b");
+            setStatus(`🔍 Lettura foto in corso: ${Math.round(m.progress * 100)}%...`, "#f59e0b");
           }
         }
       });
@@ -972,49 +1026,35 @@
 
     async function processOcrDataUrl(dataUrl) {
       const debugBox = document.getElementById("ocrDebugBox");
-      setStatus("🔍 Avvio riconoscimento ottico...", "#f59e0b");
+      setStatus(`🔍 Ricerca via e numero per ${getTargetCity()} nella foto...`, "#f59e0b");
       try {
         const cleanText = (await runOcrEngine(dataUrl)).trim();
         if (cleanText) {
-          debugBox.textContent = "Testo letto:\n" + cleanText;
+          debugBox.textContent = "Testo letto nella foto:\n" + cleanText;
           debugBox.classList.remove("hidden");
         }
 
-        const extracted = extractAddressFromOCR(cleanText);
+        const extracted = extractPaternoAddressFromPhotoText(cleanText);
         if (extracted) {
           const normalized = normalizeAddress(extracted);
           document.getElementById("singleAddrInput").value = normalized;
           await validateAndPromptProduct();
         } else {
-          showAddressFieldError("Indirizzo non trovato nell'etichetta. Inseriscilo e correggilo qui sotto!");
+          showAddressFieldError(`Nessuna via con numero per ${getTargetCity()} rilevata nella foto. Inseriscila qui sotto!`);
         }
       } catch (err) {
-        showAddressFieldError("Scansione non riuscita. Inserisci l'indirizzo con numero civico qui sotto!");
+        showAddressFieldError("Scansione foto non riuscita. Inserisci via e numero per Paternò qui sotto!");
       }
     }
 
-    function extractAddressFromOCR(text) {
-      const joined = text
-        .split(/\n+/)
-        .map(l => l.replace(/[^a-zA-Z0-9àèéìòùÀÈÉÌÒÙ'.,\-\s]/g, " ").replace(/\s+/g, " ").trim())
-        .filter(l => l.length > 2)
-        .join(", ");
-
-      const match = joined.match(STREET_PREFIX_REGEX);
-      if (match && typeof match.index === "number") {
-        return joined.slice(match.index).trim();
-      }
-      return "";
-    }
-
-    // --- GEOCODIFICA VINCOLATA AL COMUNE IMPOSTATO ---
+    // --- GEOCODIFICA & DISTANZA PER VICINANZA (SENZA TRAFFICO) ---
     function isInsideCataniaProvince(lat, lon) {
       return lat >= CT_BOUNDS.minLat && lat <= CT_BOUNDS.maxLat && lon >= CT_BOUNDS.minLon && lon <= CT_BOUNDS.maxLon;
     }
 
     function matchesTargetCity(candidateCityStr) {
-      const target = getTargetCity().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-      const cand = (candidateCityStr || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      const target = stripAccents(getTargetCity());
+      const cand = stripAccents(candidateCityStr || "");
       if (!cand) return false;
       return cand.includes(target) || target.includes(cand);
     }
@@ -1056,13 +1096,83 @@
       return null;
     }
 
+    function distanceMeters(a, b) {
+      const R = 6371000;
+      const toRad = d => (d * Math.PI) / 180;
+      const dLat = toRad(b.lat - a.lat);
+      const dLon = toRad(b.lon - a.lon);
+      const lat1 = toRad(a.lat);
+      const lat2 = toRad(b.lat);
+      const h =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return 2 * R * Math.asin(Math.sqrt(h));
+    }
+
+    function solveProximityLoop(startPoint, stopPoints) {
+      const m = stopPoints.length;
+      if (m <= 1) return stopPoints.slice();
+
+      const unvisited = new Set(Array.from({ length: m }, (_, i) => i));
+      const orderIdx = [];
+      let currCoord = startPoint;
+
+      while (unvisited.size > 0) {
+        let bestIdx = null;
+        let bestDist = Infinity;
+        for (const idx of unvisited) {
+          const d = distanceMeters(currCoord, stopPoints[idx]);
+          if (d < bestDist) {
+            bestDist = d;
+            bestIdx = idx;
+          }
+        }
+        orderIdx.push(bestIdx);
+        unvisited.delete(bestIdx);
+        currCoord = stopPoints[bestIdx];
+      }
+
+      function loopCost(seq) {
+        let sum = distanceMeters(startPoint, stopPoints[seq[0]]);
+        for (let i = 0; i < seq.length - 1; i++) {
+          sum += distanceMeters(stopPoints[seq[i]], stopPoints[seq[i + 1]]);
+        }
+        sum += distanceMeters(stopPoints[seq[seq.length - 1]], startPoint);
+        return sum;
+      }
+
+      let improved = true;
+      let bestCost = loopCost(orderIdx);
+
+      while (improved) {
+        improved = false;
+        for (let i = 0; i < orderIdx.length - 1; i++) {
+          for (let k = i + 1; k < orderIdx.length; k++) {
+            const cand = [
+              ...orderIdx.slice(0, i),
+              ...orderIdx.slice(i, k + 1).reverse(),
+              ...orderIdx.slice(k + 1)
+            ];
+            const c = loopCost(cand);
+            if (c + 0.5 < bestCost) {
+              orderIdx.splice(0, orderIdx.length, ...cand);
+              bestCost = c;
+              improved = true;
+            }
+          }
+        }
+      }
+
+      return orderIdx.map(i => stopPoints[i]);
+    }
+
     async function geocodeAllStopsIfNeeded() {
       const validStops = [];
       const failedStops = [];
 
       for (let i = 0; i < stops.length; i++) {
         const s = stops[i];
-        setStatus(`📍 Localizzazione ${i + 1} di ${stops.length} su ${getTargetCity()}...`, "#3b82f6");
+        setStatus(`📍 Localizzazione ${i + 1} di ${stops.length}...`, "#3b82f6");
         if (s.lat && s.lon) {
           validStops.push(s);
         } else {
@@ -1087,7 +1197,7 @@
       alert(`⚠️ Indirizzo non trovato a ${getTargetCity()}:\n\n${listTxt}\n\nInseriscilo di nuovo!`);
 
       const box = document.getElementById("unmatchedBox");
-      box.innerHTML = `⚠️ <b>Indirizzo non trovato a ${getTargetCity()} (inseriscilo di nuovo)</b>:<br>• ` +
+      box.innerHTML = `⚠️ <b>Indirizzo non trovato (inseriscilo di nuovo)</b>:<br>• ` +
         failedStops.map(f => f.raw).join("<br>• ");
       box.classList.remove("hidden");
 
@@ -1099,10 +1209,98 @@
       inp.select();
     }
 
-    // --- SEGNAPOSTO SULLA MAPPA (ZERO PERCORSI) ---
-    async function openAllPinsMap() {
+    async function optimizeByProximityLoop() {
+      if (!config.start) {
+        toggleSettings();
+        alert("⚠️ Imposta il punto di PARTENZA e RIENTRO nelle Impostazioni!");
+        return;
+      }
       if (stops.length === 0) {
-        alert("⚠️ Nessun indirizzo presente. Inseriscilo di nuovo!");
+        alert("⚠️ Nessuna fermata in lista. Inseriscila di nuovo!");
+        return;
+      }
+
+      const startGeo = await geocodeInTargetCity(config.start);
+      if (!startGeo) {
+        alert(`⚠️ Punto di partenza/rientro "${config.start}" non trovato a ${getTargetCity()}. Correggilo!`);
+        toggleSettings();
+        return;
+      }
+
+      const { validStops, failedStops } = await geocodeAllStopsIfNeeded();
+      if (failedStops.length > 0) {
+        notifyNotFoundAndPromptReentry(failedStops);
+      }
+      if (validStops.length === 0) return;
+
+      const orderedValid = solveProximityLoop(startGeo, validStops);
+      stops = [...orderedValid, ...failedStops];
+      saveStops();
+      refreshOpenMapMarkers();
+      setStatus(`✅ Giro ordinato per <b>vicinanza</b> con partenza e rientro a <b>${startGeo.label}</b> (zero traffico).`, "#10b981");
+    }
+
+    function drawMapPins() {
+      if (!leafletMap) return;
+
+      leafletMap.eachLayer(layer => {
+        if (layer instanceof L.Marker) {
+          leafletMap.removeLayer(layer);
+        }
+      });
+
+      const activeStops = stops.filter(s => !s.done && s.lat && s.lon);
+      const bounds = [];
+
+      activeStops.forEach((s, idx) => {
+        const prodClass = (s.product || "Pacco").toLowerCase();
+        const icon = L.divIcon({
+          className: "",
+          html: `<div class="pin-marker ${prodClass}">${idx + 1}</div>`,
+          iconSize: [28, 28],
+          iconAnchor: [14, 14]
+        });
+
+        const gmapsPinUrl = `https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lon}`;
+        const popupHtml = `
+          <div style="font-family:sans-serif;min-width:175px;color:#111;">
+            <div style="font-weight:800;font-size:13px;">#${idx + 1} • ${s.product || "Pacco"}</div>
+            <div style="font-size:12px;margin:4px 0 8px;">${s.label || s.raw}</div>
+            <a href="${gmapsPinUrl}" target="_blank" style="display:block;text-align:center;background:#2563eb;color:#fff;padding:6px 10px;border-radius:6px;text-decoration:none;font-weight:700;font-size:12px;margin-bottom:6px;">
+              📍 Apri Pin su Google Maps
+            </a>
+            <button onclick="window.__markDoneFromMap(${s.id})" style="width:100%;background:#059669;color:#fff;border:none;padding:6px 10px;border-radius:6px;font-weight:700;font-size:12px;cursor:pointer;">
+              ✓ Segna Effettuata (Rimuovi)
+            </button>
+          </div>
+        `;
+
+        L.marker([s.lat, s.lon], { icon }).addTo(leafletMap).bindPopup(popupHtml);
+        bounds.push([s.lat, s.lon]);
+      });
+
+      document.getElementById("mapModalTitle").textContent = `📍 Segnaposto Attivi (${activeStops.length})`;
+
+      if (bounds.length > 0) {
+        leafletMap.fitBounds(bounds, { padding: [40, 40], maxZoom: 16 });
+      }
+    }
+
+    window.__markDoneFromMap = function(id) {
+      toggleDone(id);
+    };
+
+    function refreshOpenMapMarkers() {
+      const modal = document.getElementById("pinsMapModal");
+      if (!modal.classList.contains("hidden") && leafletMap) {
+        drawMapPins();
+      }
+    }
+
+    async function openAllPinsMap() {
+      const pendingStops = stops.filter(s => !s.done);
+      if (pendingStops.length === 0) {
+        alert("⚠️ Non ci sono fermate attive da mostrare sulla mappa.");
         return;
       }
 
@@ -1113,12 +1311,12 @@
         notifyNotFoundAndPromptReentry(failedStops);
       }
 
-      if (validStops.length === 0) {
-        setStatus(`❌ Indirizzo non trovato a ${getTargetCity()}: inseriscilo di nuovo.`, "#ef4444");
+      const activeValid = validStops.filter(s => !s.done);
+      if (activeValid.length === 0) {
+        setStatus("❌ Nessuna fermata attiva localizzata.", "#ef4444");
         return;
       }
 
-      document.getElementById("mapModalTitle").textContent = `📍 Segnaposto ${getTargetCity()} (${validStops.length})`;
       document.getElementById("pinsMapModal").classList.remove("hidden");
 
       setTimeout(() => {
@@ -1127,195 +1325,19 @@
           leafletMap = null;
         }
 
-        leafletMap = L.map("pinsMapCanvas").setView([validStops[0].lat, validStops[0].lon], 14);
+        leafletMap = L.map("pinsMapCanvas").setView([activeValid[0].lat, activeValid[0].lon], 14);
 
         L.tileLayer("https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}", {
           maxZoom: 20,
           attribution: "Map data © Google"
         }).addTo(leafletMap);
 
-        const bounds = [];
-
-        validStops.forEach((s, idx) => {
-          const prodClass = (s.product || "Pacco").toLowerCase();
-          const icon = L.divIcon({
-            className: "",
-            html: `<div class="pin-marker ${prodClass}">${idx + 1}</div>`,
-            iconSize: [28, 28],
-            iconAnchor: [14, 14]
-          });
-
-          const gmapsPinUrl = `https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lon}`;
-          const popupHtml = `
-            <div style="font-family:sans-serif;min-width:170px;color:#111;">
-              <div style="font-weight:800;font-size:13px;">#${idx + 1} • ${s.product || "Pacco"}</div>
-              <div style="font-size:12px;margin:4px 0 8px;">${s.label || s.raw}</div>
-              <a href="${gmapsPinUrl}" target="_blank" style="display:block;text-align:center;background:#2563eb;color:#fff;padding:6px 10px;border-radius:6px;text-decoration:none;font-weight:700;font-size:12px;">
-                📍 Apri Pin su Google Maps
-              </a>
-            </div>
-          `;
-
-          L.marker([s.lat, s.lon], { icon }).addTo(leafletMap).bindPopup(popupHtml);
-          bounds.push([s.lat, s.lon]);
-        });
-
-        if (bounds.length > 1) {
-          leafletMap.fitBounds(bounds, { padding: [40, 40] });
-        }
+        drawMapPins();
       }, 80);
-
-      setStatus(`📍 Visualizzati ${validStops.length} segnaposto a ${getTargetCity()}.`, "#8b5cf6");
     }
 
     function closeAllPinsMap() {
       document.getElementById("pinsMapModal").classList.add("hidden");
-    }
-
-    // --- ORDINAMENTO LISTA ---
-    async function getRoadTimeMatrix(points) {
-      const coords = points.map(p => `${p.lon},${p.lat}`).join(";");
-      const url = `https://router.project-osrm.org/table/v1/driving/${coords}?annotations=duration`;
-      try {
-        const res = await fetch(url);
-        if (res.ok) {
-          const data = await res.json();
-          if (data.code === "Ok" && data.durations) return data.durations;
-        }
-      } catch (_) {}
-
-      const n = points.length;
-      const mat = Array.from({ length: n }, () => Array(n).fill(0));
-      for (let i = 0; i < n; i++) {
-        for (let j = 0; j < n; j++) {
-          if (i === j) continue;
-          const dLat = (points[j].lat - points[i].lat) * 111320;
-          const dLon = (points[j].lon - points[i].lon) * 88000;
-          mat[i][j] = Math.hypot(dLat, dLon);
-        }
-      }
-      return mat;
-    }
-
-    function solveSmartRoute(matrix, hasDistinctEnd) {
-      const n = matrix.length;
-      if (n <= 2) return Array.from({ length: n }, (_, i) => i);
-
-      const startIdx = 0;
-      const endIdx = hasDistinctEnd ? n - 1 : 0;
-      const middleIndices = [];
-      for (let i = 1; i < (hasDistinctEnd ? n - 1 : n); i++) middleIndices.push(i);
-      if (middleIndices.length === 0) return hasDistinctEnd ? [0, 1] : [0];
-
-      const unvisited = new Set(middleIndices);
-      const tour = [startIdx];
-      let curr = startIdx;
-
-      while (unvisited.size > 0) {
-        let bestNext = null;
-        let bestScore = Infinity;
-        for (const cand of unvisited) {
-          const progressWeight = hasDistinctEnd ? (1 - unvisited.size / (middleIndices.length + 1)) * 0.25 : 0;
-          const score = matrix[curr][cand] + progressWeight * matrix[cand][endIdx];
-          if (score < bestScore) {
-            bestScore = score;
-            bestNext = cand;
-          }
-        }
-        tour.push(bestNext);
-        unvisited.delete(bestNext);
-        curr = bestNext;
-      }
-
-      if (hasDistinctEnd) tour.push(endIdx);
-
-      function routeCost(seq) {
-        let total = 0;
-        for (let i = 0; i < seq.length - 1; i++) total += matrix[seq[i]][seq[i + 1]];
-        if (!hasDistinctEnd) total += matrix[seq[seq.length - 1]][startIdx];
-        return total;
-      }
-
-      let improved = true;
-      let currentCost = routeCost(tour);
-      const maxInvertIdx = hasDistinctEnd ? tour.length - 2 : tour.length - 1;
-
-      while (improved) {
-        improved = false;
-        for (let i = 1; i < maxInvertIdx; i++) {
-          for (let k = i + 1; k <= maxInvertIdx; k++) {
-            const candidate = [...tour.slice(0, i), ...tour.slice(i, k + 1).reverse(), ...tour.slice(k + 1)];
-            const newCost = routeCost(candidate);
-            if (newCost + 1 < currentCost) {
-              tour.splice(0, tour.length, ...candidate);
-              currentCost = newCost;
-              improved = true;
-            }
-          }
-        }
-      }
-      return tour;
-    }
-
-    async function optimizeRoute() {
-      if (!config.start) {
-        toggleSettings();
-        alert("⚠️ Indirizzo di partenza mancante. Inseriscilo nelle Impostazioni!");
-        return;
-      }
-      if (stops.length === 0) {
-        alert("⚠️ Nessun indirizzo in lista. Inseriscilo di nuovo!");
-        return;
-      }
-
-      const startGeo = await geocodeInTargetCity(config.start);
-      if (!startGeo) {
-        alert(`⚠️ Indirizzo di partenza non trovato a ${getTargetCity()}. Inseriscilo di nuovo!`);
-        toggleSettings();
-        return;
-      }
-
-      let endGeo = null;
-      const hasDistinctEnd = Boolean(config.end && config.end.toLowerCase() !== config.start.toLowerCase());
-      if (hasDistinctEnd) {
-        endGeo = await geocodeInTargetCity(config.end);
-        if (!endGeo) {
-          alert(`⚠️ Indirizzo di arrivo non trovato a ${getTargetCity()}. Inseriscilo di nuovo!`);
-          toggleSettings();
-          return;
-        }
-      }
-
-      const { validStops, failedStops } = await geocodeAllStopsIfNeeded();
-      if (failedStops.length > 0) {
-        notifyNotFoundAndPromptReentry(failedStops);
-      }
-
-      if (validStops.length === 0) {
-        setStatus(`❌ Indirizzo non trovato a ${getTargetCity()}: inseriscilo di nuovo.`, "#ef4444");
-        return;
-      }
-
-      setStatus("🛣️ Ordinamento sequenza consegne...", "#3b82f6");
-      const points = [
-        { lat: startGeo.lat, lon: startGeo.lon },
-        ...validStops.map(s => ({ lat: s.lat, lon: s.lon })),
-        ...(hasDistinctEnd ? [{ lat: endGeo.lat, lon: endGeo.lon }] : [])
-      ];
-
-      const matrix = await getRoadTimeMatrix(points);
-      const bestOrder = solveSmartRoute(matrix, hasDistinctEnd);
-
-      const orderedStops = [];
-      for (const idx of bestOrder) {
-        if (idx === 0) continue;
-        if (hasDistinctEnd && idx === points.length - 1) continue;
-        orderedStops.push(validStops[idx - 1]);
-      }
-
-      stops = [...orderedStops, ...failedStops];
-      saveStops();
-      setStatus(`✅ Lista ordinata su <b>${getTargetCity()}</b>! Tocca <b>📍 Tutti i Segnaposto</b> per vederli.`, "#10b981");
     }
 
     function getProductBadge(product) {
@@ -1329,11 +1351,13 @@
       const s = stops.find(x => x.id === id);
       if (s) s.done = !s.done;
       saveStops();
+      refreshOpenMapMarkers();
     }
 
     function removeStop(id) {
       stops = stops.filter(x => x.id !== id);
       saveStops();
+      refreshOpenMapMarkers();
     }
 
     function clearAll() {
@@ -1341,11 +1365,15 @@
       stops = [];
       document.getElementById("unmatchedBox").classList.add("hidden");
       saveStops();
+      refreshOpenMapMarkers();
       setStatus("🗑️ Lista svuotata.", "#9ca3af");
     }
 
     function renderStops() {
+      const activeTotal = stops.filter(s => !s.done).length;
+      document.getElementById("activeCountBadge").textContent = `${activeTotal} attive`;
       document.getElementById("countBadge").textContent = `${stops.length} / 100`;
+
       const container = document.getElementById("stopsList");
       const filtered = stops
         .map((s, originalIdx) => ({ s, originalIdx }))
@@ -1366,9 +1394,9 @@
             <div class="stop-num">${originalIdx + 1}</div>
             <div class="stop-info" onclick="toggleDone(${s.id})">
               <div class="stop-title">${getProductBadge(s.product)}${s.label || s.raw}</div>
-              <div class="stop-meta">${s.lat ? `✅ Verificato ${getTargetCity()} (${s.raw})` : `⏳ Da verificare: ${s.raw}`}</div>
+              <div class="stop-meta">${s.done ? "✓ Effettuata (rimossa dalla mappa)" : (s.lat ? `✅ Verificato (${s.raw})` : `⏳ Da verificare: ${s.raw}`)}</div>
             </div>
-            <a href="${pinUrl}" target="_blank" class="btn btn-sm btn-purple">📍 Pin</a>
+            ${s.done ? "" : `<a href="${pinUrl}" target="_blank" class="btn btn-sm btn-purple">📍 Pin</a>`}
             <button class="btn btn-sm btn-danger" onclick="removeStop(${s.id})">✕</button>
           </div>
         `;
