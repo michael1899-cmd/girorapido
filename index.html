@@ -129,6 +129,33 @@
     .t-raccomandata { background: rgba(245, 158, 11, 0.22); color: #fcd34d; border: 1px solid #f59e0b; }
     .t-prioritario { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid #10b981; }
 
+    .mode-bar {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .mode-btn {
+      padding: 9px 6px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #111827;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .mode-btn.active.m-pacco { background: #1d4ed8; color: #fff; border-color: #60a5fa; }
+    .mode-btn.active.m-raccomandata { background: #b45309; color: #fff; border-color: #fbbf24; }
+    .mode-btn.active.m-prioritario { background: #047857; color: #fff; border-color: #34d399; }
+
     .stop-item {
       background: #0f172a;
       border: 1px solid var(--border);
@@ -227,52 +254,6 @@
       background: #0f172a;
     }
 
-    .product-prompt {
-      background: #0f172a;
-      border: 2px solid var(--accent2);
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 10px;
-    }
-    .mic-banner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: rgba(139, 92, 246, 0.16);
-      border: 1px solid var(--purple);
-      border-radius: 10px;
-      padding: 8px 10px;
-      margin: 8px 0;
-    }
-    .mic-status {
-      font-size: 12px;
-      color: #ddd6fe;
-      font-weight: 600;
-    }
-    .product-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .prod-btn {
-      padding: 13px 6px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 800;
-      border: 1px solid var(--border);
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      color: #fff;
-    }
-    .prod-btn.pacco { background: #1d4ed8; border-color: #60a5fa; }
-    .prod-btn.raccomandata { background: #b45309; border-color: #fbbf24; }
-    .prod-btn.prioritario { background: #047857; border-color: #34d399; }
-    .prod-btn:active { transform: scale(0.96); }
     .filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
     .filter-chip {
       padding: 5px 10px;
@@ -350,7 +331,7 @@
   <header>
     <div>
       <h1>GiroRapido 100</h1>
-      <div id="headerSub" class="sub">Comune: Paternò • Inserimento Rapido</div>
+      <div id="headerSub" class="sub">Comune: Paternò • Inserimento a Blocchi</div>
     </div>
     <button class="btn btn-sm" onclick="toggleSettings()">⚙️ Impostazioni</button>
   </header>
@@ -368,16 +349,28 @@
       <label>📍 Punto di PARTENZA e RIENTRO</label>
       <input id="startInput" type="text" placeholder="Es. Via Vittorio Emanuele 120, Paternò" />
 
-      <label>🏘️ Comune predefinito per la mappa</label>
+      <label>🏘️ Comune per verifica via e mappa</label>
       <input id="defaultCityInput" type="text" placeholder="Es. Paternò" value="Paternò" />
 
       <button class="btn btn-green btn-full" onclick="saveSettings()">💾 Salva Impostazioni</button>
     </div>
 
-    <!-- INSERIMENTO RAPIDO & SCANSIONE FOTO -->
+    <!-- INSERIMENTO A BLOCCHI & SCANSIONE FOTO -->
     <div class="card">
+      <div class="mode-bar">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <span style="font-size:12px;font-weight:700;color:#cbd5e1;">Tipologia attiva (resta fissa finché non la cambi):</span>
+          <button id="btnMic" type="button" class="btn btn-purple btn-sm" onclick="startVoiceModeSwitch()">🎤 Voce</button>
+        </div>
+        <div class="mode-grid">
+          <button id="modePacco" type="button" class="mode-btn m-pacco active" onclick="setActiveProductMode('Pacco')">📦 Pacchi</button>
+          <button id="modeRaccomandata" type="button" class="mode-btn m-raccomandata" onclick="setActiveProductMode('Raccomandata')">✉️ Raccomandate</button>
+          <button id="modePrioritario" type="button" class="mode-btn m-prioritario" onclick="setActiveProductMode('Prioritario')">⚡ Prioritario</button>
+        </div>
+      </div>
+
       <div class="pill-tabs">
-        <button id="tabScan" class="btn active" onclick="switchTab('scan')">📷 Scansione Rapida</button>
+        <button id="tabScan" class="btn active" onclick="switchTab('scan')">📷 Scansione Foto</button>
         <button id="tabBulk" class="btn" onclick="switchTab('bulk')">📋 Lista Multipla</button>
       </div>
 
@@ -394,11 +387,11 @@
         <div id="cameraBox" class="camera-box hidden" style="margin-top:10px;">
           <video id="liveVideo" autoplay playsinline muted></video>
           <div class="scan-frame">
-            <span>Inquadra SOLO la riga con Via / Piazza / Contrada / Vico</span>
+            <span>Inquadra SOLO Via / Piazza / Contrada / Vico + civico</span>
           </div>
           <div class="camera-controls">
             <button class="btn btn-green" style="flex:2;padding:13px;font-size:15px;" onclick="captureAndScanFrame()">
-              📸 Aggancia Via
+              📸 Aggancia e Verifica
             </button>
             <button class="btn btn-danger" style="flex:1;" onclick="closeLiveCamera()">
               Chiudi
@@ -409,7 +402,7 @@
         <input type="file" id="fallbackCameraInput" accept="image/*" capture="environment" onchange="handleFallbackPhoto(event)" />
 
         <div style="margin-top:10px;">
-          <label>Via, Piazza, Contrada o Vico + numero civico:</label>
+          <label>Via, Piazza, Contrada o Vico (verifica immediata all'inserimento):</label>
           <div class="row">
             <input
               id="singleAddrInput"
@@ -417,55 +410,20 @@
               style="flex:1;margin:0;"
               placeholder="Es. Via Roma 42"
               oninput="clearAddressFieldError()"
-              onkeydown="if(event.key==='Enter'){event.preventDefault();openQuickProductPicker();}"
+              onkeydown="if(event.key==='Enter'){event.preventDefault();verifyAndAddSingleAddress();}"
             />
-            <button id="btnNextAddr" class="btn btn-green" onclick="openQuickProductPicker()">Aggiungi →</button>
+            <button id="btnAddVerify" class="btn btn-green" onclick="verifyAndAddSingleAddress()">+ Aggiungi</button>
           </div>
           <div id="addrFieldError" class="inline-error hidden"></div>
         </div>
 
         <div id="ocrDebugBox" class="ocr-raw hidden"></div>
-
-        <div id="productPromptBox" class="product-prompt hidden">
-          <div style="font-size:12px;color:#9ca3af;">Pronto da inserire (modifica sopra se serve):</div>
-          <div id="pendingAddrText" style="font-size:15px;font-weight:800;color:#fff;margin:2px 0 6px;"></div>
-
-          <div class="mic-banner">
-            <span id="micStatusText" class="mic-status">🎤 Di' "Pacco", "Raccomandata" o "Prioritario"</span>
-            <button id="btnMic" type="button" class="btn btn-purple btn-sm" onclick="startVoiceProductRecognition()">
-              🎤 Apri Microfono
-            </button>
-          </div>
-
-          <div class="product-grid">
-            <button class="prod-btn pacco" onclick="confirmAddWithProduct('Pacco')">
-              <span>📦</span>
-              <span>Pacco</span>
-            </button>
-            <button class="prod-btn raccomandata" onclick="confirmAddWithProduct('Raccomandata')">
-              <span>✉️</span>
-              <span>Raccomandata</span>
-            </button>
-            <button class="prod-btn prioritario" onclick="confirmAddWithProduct('Prioritario')">
-              <span>⚡</span>
-              <span>Prioritario</span>
-            </button>
-          </div>
-          <button class="btn btn-sm btn-full" style="margin-top:8px;" onclick="cancelPendingAddress()">Annulla</button>
-        </div>
       </div>
 
       <div id="panelBulk" class="hidden">
-        <label>Tipologia per l'importazione multipla:</label>
-        <select id="bulkProductSelect">
-          <option value="Pacco">📦 Pacco</option>
-          <option value="Raccomandata">✉️ Raccomandata</option>
-          <option value="Prioritario">⚡ Prioritario</option>
-        </select>
-
-        <label>Incolla fino a 100 indirizzi (uno per riga):</label>
+        <label>Incolla fino a 100 indirizzi (verranno aggiunti come <b id="bulkModeLabel">Pacchi</b>):</label>
         <textarea id="bulkTextarea" placeholder="Via Vittorio Emanuele 120, Paternò&#10;Contrada Schettino, Paternò&#10;Piazza Indipendenza 1, Paternò&#10;Vico Teatro 5, Paternò"></textarea>
-        <button class="btn btn-primary btn-full" onclick="addBulkAddresses()">➕ Importa Subito nella Lista</button>
+        <button id="btnBulkImport" class="btn btn-primary btn-full" onclick="addBulkAddresses()">➕ Verifica e Importa Lista</button>
       </div>
     </div>
 
@@ -524,11 +482,13 @@
     const STREET_PREFIX_REGEX = /\b(via|viale|corso|piazza|piazzale|contrada|c\.da|cda|vico|vicolo|strada|largo|traversa|traverse|salita|discesa|borgo|piano)\b/i;
 
     let stops = JSON.parse(localStorage.getItem("gr100_stops") || "[]");
-    let config = JSON.parse(localStorage.getItem("gr100_config") || '{"start":"","defaultCity":"Paternò"}');
-    let pendingRawAddress = "";
+    let config = JSON.parse(localStorage.getItem("gr100_config") || '{"start":"","defaultCity":"Paternò","productMode":"Pacco"}');
+    let activeProductMode = config.productMode || "Pacco";
     let activeFilter = "ALL";
     let videoStream = null;
     let leafletMap = null;
+    let isSubmittingSingle = false;
+    let isImportingBulk = false;
     let activeSpeechRec = null;
     let cachedStartGeo = null;
 
@@ -545,13 +505,29 @@
     }
 
     function updateHeaderSub() {
-      document.getElementById("headerSub").textContent = `Comune: ${getTargetCity()} • Inserimento Rapido`;
+      document.getElementById("headerSub").textContent = `Comune: ${getTargetCity()} • Blocco: ${activeProductMode}`;
+    }
+
+    function setActiveProductMode(mode) {
+      activeProductMode = mode;
+      config.productMode = mode;
+      localStorage.setItem("gr100_config", JSON.stringify(config));
+
+      document.getElementById("modePacco").classList.toggle("active", mode === "Pacco");
+      document.getElementById("modeRaccomandata").classList.toggle("active", mode === "Raccomandata");
+      document.getElementById("modePrioritario").classList.toggle("active", mode === "Prioritario");
+
+      const lbl = document.getElementById("bulkModeLabel");
+      if (lbl) {
+        lbl.textContent = mode === "Pacco" ? "Pacchi" : (mode === "Raccomandata" ? "Raccomandate" : "Prioritario");
+      }
+      updateHeaderSub();
     }
 
     function init() {
       document.getElementById("startInput").value = config.start || "";
       document.getElementById("defaultCityInput").value = config.defaultCity || "Paternò";
-      updateHeaderSub();
+      setActiveProductMode(activeProductMode);
       renderStops();
     }
 
@@ -605,7 +581,7 @@
       document.getElementById("panelBulk").classList.toggle("hidden", tab !== "bulk");
       if (tab !== "scan") {
         closeLiveCamera();
-        stopVoiceProductRecognition();
+        stopVoiceModeSwitch();
       }
     }
 
@@ -622,7 +598,7 @@
       renderStops();
     }
 
-    // --- ESTRAZIONE DIRETTA E VELOCE: AGGANCIA SOLO VIA / PIAZZA / CONTRADA / VICO (NIENTE RICERCA PATERNÒ) ---
+    // --- ESTRAZIONE DIRETTA: AGGANCIA SOLO VIA / PIAZZA / CONTRADA / VICO + CIVICO ---
     function extractStreetLineFast(rawText) {
       const lines = rawText
         .split(/\n+/)
@@ -636,9 +612,7 @@
         if (!m) continue;
 
         let part = line.slice(m.index).trim();
-        // Pulisce la virgola tra via e civico: "Via Roma, 42" -> "Via Roma 42"
         part = part.replace(/^([^,]+),\s*(\d+[a-zA-Z\/-]*)/, "$1 $2");
-        // Taglia eventuale CAP o altro testo dopo il numero
         const withNumMatch = part.match(/^(.+?\b\d+[a-zA-Z\/-]*)\b/);
         if (withNumMatch) {
           return withNumMatch[1].trim();
@@ -696,9 +670,13 @@
       return `${prefix} ${words[words.length - 1]}`;
     }
 
-    // --- APERTURA ISTANTANEA SCELTA TIPOLOGIA (ZERO ATTESE ONLINE) ---
-    function openQuickProductPicker() {
-      const val = document.getElementById("singleAddrInput").value.trim();
+    // --- VERIFICA SUBITO ALL'INSERIMENTO (SINGOLO) ---
+    async function verifyAndAddSingleAddress(overrideText = "") {
+      if (isSubmittingSingle) return;
+      const inp = document.getElementById("singleAddrInput");
+      const btn = document.getElementById("btnAddVerify");
+      const val = (overrideText || inp.value).trim();
+
       clearAddressFieldError();
 
       if (!val) {
@@ -710,56 +688,54 @@
         return;
       }
 
-      pendingRawAddress = normalizeAddress(val);
-      document.getElementById("pendingAddrText").textContent = pendingRawAddress;
-      document.getElementById("productPromptBox").classList.remove("hidden");
-      document.getElementById("micStatusText").textContent = `🎤 Di' "Pacco", "Raccomandata" o "Prioritario"`;
-      setStatus(`⚡ Pronto: <b>${pendingRawAddress}</b>. Tocca o di' la tipologia.`, "#10b981");
+      const norm = normalizeAddress(val);
+      isSubmittingSingle = true;
+      btn.disabled = true;
+      btn.textContent = "Verifica...";
+      setStatus(`🔍 Verifico <b>${norm}</b> a ${getTargetCity()}...`, "#3b82f6");
+
+      try {
+        const geo = await geocodeInTargetCity(norm);
+        if (!geo) {
+          showAddressFieldError(`Via "${val}" NON trovata a ${getTargetCity()}. Correggila o riscansiona prima di inserirla!`, true);
+          setStatus(`❌ Via non trovata: non inserita.`, "#ef4444");
+          return;
+        }
+
+        stops.push({
+          id: Date.now() + Math.random(),
+          raw: norm,
+          product: activeProductMode,
+          lat: geo.lat,
+          lon: geo.lon,
+          label: geo.label,
+          done: false
+        });
+
+        inp.value = "";
+        clearAddressFieldError();
+        document.getElementById("ocrDebugBox").classList.add("hidden");
+        saveStops();
+        refreshOpenMapMarkers();
+        setStatus(`✅ Inserito (${activeProductMode}): <b>${geo.label}</b>.`, "#10b981");
+      } finally {
+        isSubmittingSingle = false;
+        btn.disabled = false;
+        btn.textContent = "+ Aggiungi";
+      }
     }
 
-    function confirmAddWithProduct(productType) {
-      const inputVal = document.getElementById("singleAddrInput").value.trim();
-      const finalRaw = normalizeAddress(inputVal || pendingRawAddress);
-      if (!finalRaw) return;
-
-      stopVoiceProductRecognition();
-      stops.push({
-        id: Date.now() + Math.random(),
-        raw: finalRaw,
-        product: productType,
-        lat: null,
-        lon: null,
-        label: "",
-        done: false
-      });
-
-      document.getElementById("singleAddrInput").value = "";
-      clearAddressFieldError();
-      pendingRawAddress = "";
-      document.getElementById("productPromptBox").classList.add("hidden");
-      document.getElementById("ocrDebugBox").classList.add("hidden");
-      saveStops();
-      setStatus(`✅ Aggiunto <b>${productType}</b>: <b>${finalRaw}</b>.`, "#10b981");
-    }
-
-    function cancelPendingAddress() {
-      stopVoiceProductRecognition();
-      pendingRawAddress = "";
-      document.getElementById("productPromptBox").classList.add("hidden");
-    }
-
-    // --- MICROFONO VOCALE TIPOLOGIA ---
-    function startVoiceProductRecognition() {
+    // --- MICROFONO VOCALE PER CAMBIARE TIPOLOGIA AL VOLO ---
+    function startVoiceModeSwitch() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      const statusEl = document.getElementById("micStatusText");
       const btnMic = document.getElementById("btnMic");
 
       if (!SpeechRec) {
-        alert("⚠️ Microfono vocale non supportato su questo browser. Tocca uno dei pulsanti qui sotto.");
+        alert("⚠️ Microfono vocale non supportato su questo browser.");
         return;
       }
 
-      stopVoiceProductRecognition();
+      stopVoiceModeSwitch();
 
       const rec = new SpeechRec();
       rec.lang = "it-IT";
@@ -767,8 +743,8 @@
       rec.maxAlternatives = 3;
       activeSpeechRec = rec;
 
-      btnMic.textContent = "🛑 In ascolto...";
-      statusEl.textContent = "🎤 Sto ascoltando... dì: Pacco, Raccomandata o Prioritario";
+      btnMic.textContent = "🛑 Ascolto...";
+      setStatus("🎤 Dì <b>Pacchi</b>, <b>Raccomandate</b> o <b>Prioritario</b> per cambiare blocco...", "#8b5cf6");
 
       rec.onresult = (event) => {
         let spoken = "";
@@ -777,70 +753,107 @@
         }
         spoken = spoken.toLowerCase().trim();
 
-        let detectedType = null;
-        if (spoken.includes("raccomandat")) detectedType = "Raccomandata";
-        else if (spoken.includes("prioritari")) detectedType = "Prioritario";
-        else if (spoken.includes("pacc")) detectedType = "Pacco";
+        let nextMode = null;
+        if (spoken.includes("raccomandat")) nextMode = "Raccomandata";
+        else if (spoken.includes("prioritari")) nextMode = "Prioritario";
+        else if (spoken.includes("pacc")) nextMode = "Pacco";
 
-        if (detectedType) {
-          confirmAddWithProduct(detectedType);
+        if (nextMode) {
+          setActiveProductMode(nextMode);
+          setStatus(`✅ Blocco impostato su <b>${nextMode}</b>.`, "#10b981");
         } else {
-          statusEl.textContent = `⚠️ Sentito "${spoken}". Ripeti Pacco, Raccomandata o Prioritario.`;
+          setStatus(`⚠️ Sentito "${spoken}". Dì Pacchi, Raccomandate o Prioritario.`, "#f59e0b");
         }
       };
 
       rec.onerror = () => {
-        statusEl.textContent = "🎤 Microfono non disponibile. Usa i pulsanti qui sotto.";
+        setStatus("⚠️ Microfono non disponibile. Usa i pulsanti Pacchi / Raccomandate / Prioritario.", "#f59e0b");
       };
 
       rec.onend = () => {
         activeSpeechRec = null;
-        if (btnMic) btnMic.textContent = "🎤 Apri Microfono";
+        if (btnMic) btnMic.textContent = "🎤 Voce";
       };
 
       try { rec.start(); } catch (_) {
         activeSpeechRec = null;
-        btnMic.textContent = "🎤 Apri Microfono";
+        btnMic.textContent = "🎤 Voce";
       }
     }
 
-    function stopVoiceProductRecognition() {
+    function stopVoiceModeSwitch() {
       if (activeSpeechRec) {
         try { activeSpeechRec.stop(); } catch (_) {}
         activeSpeechRec = null;
       }
       const btnMic = document.getElementById("btnMic");
-      if (btnMic) btnMic.textContent = "🎤 Apri Microfono";
+      if (btnMic) btnMic.textContent = "🎤 Voce";
     }
 
-    function addBulkAddresses() {
+    // --- IMPORTAZIONE MULTIPLA CON VERIFICA IMMEDIATA ---
+    async function addBulkAddresses() {
+      if (isImportingBulk) return;
       const ta = document.getElementById("bulkTextarea");
-      const prodType = document.getElementById("bulkProductSelect").value || "Pacco";
+      const btnBulk = document.getElementById("btnBulkImport");
       const lines = ta.value.split(/\n+/).map(l => l.trim()).filter(Boolean);
+
       if (!lines.length) {
         alert("⚠️ Nessun indirizzo incollato.");
         ta.focus();
         return;
       }
+
+      isImportingBulk = true;
+      btnBulk.disabled = true;
+      btnBulk.textContent = "Verifica in corso...";
+
       let added = 0;
-      for (const line of lines) {
-        if (stops.length >= 100) break;
-        const norm = normalizeAddress(line);
-        if (!norm) continue;
-        stops.push({
-          id: Date.now() + Math.random(),
-          raw: norm,
-          product: prodType,
-          lat: null,
-          lon: null,
-          label: "",
-          done: false
-        });
-        added++;
+      const failedLines = [];
+
+      try {
+        for (let i = 0; i < lines.length; i++) {
+          if (stops.length >= 100) break;
+          const norm = normalizeAddress(lines[i]);
+          if (!norm) continue;
+          setStatus(`🔍 Verifica ${i + 1} di ${lines.length}: <b>${norm}</b>...`, "#3b82f6");
+          const geo = await geocodeInTargetCity(norm);
+          if (geo) {
+            stops.push({
+              id: Date.now() + Math.random(),
+              raw: norm,
+              product: activeProductMode,
+              lat: geo.lat,
+              lon: geo.lon,
+              label: geo.label,
+              done: false
+            });
+            added++;
+          } else {
+            failedLines.push(norm);
+          }
+          await new Promise(r => setTimeout(r, 220));
+        }
+
+        saveStops();
+        refreshOpenMapMarkers();
+
+        if (failedLines.length > 0) {
+          ta.value = failedLines.join("\n");
+          const box = document.getElementById("unmatchedBox");
+          box.innerHTML = `⚠️ <b>Non trovate a ${getTargetCity()} (lasciate nel campo per correggerle)</b>:<br>• ` +
+            failedLines.join("<br>• ");
+          box.classList.remove("hidden");
+          setStatus(`⚠️ Inseriti ${added} (${activeProductMode}). ${failedLines.length} non trovate: correggile e reimporta.`, "#f59e0b");
+        } else {
+          ta.value = "";
+          document.getElementById("unmatchedBox").classList.add("hidden");
+          setStatus(`✅ Verificati e inseriti ${added} elementi (${activeProductMode}).`, "#10b981");
+        }
+      } finally {
+        isImportingBulk = false;
+        btnBulk.disabled = false;
+        btnBulk.textContent = "➕ Verifica e Importa Lista";
       }
-      ta.value = "";
-      saveStops();
-      setStatus(`✅ Importati ${added} elementi (${prodType}). Premi <b>Ordina Giro Stradale</b> o <b>Mappa Segnaposto</b>.`, "#10b981");
     }
 
     // --- FOTOCAMERA LIVE & SCANSIONE VELOCE ---
@@ -860,7 +873,7 @@
         await video.play();
         document.getElementById("cameraBox").classList.remove("hidden");
         document.getElementById("btnOpenCamera").classList.add("hidden");
-        setStatus("📷 Inquadra solo la riga della via e premi <b>Aggancia Via</b>.", "#3b82f6");
+        setStatus(`📷 Blocco <b>${activeProductMode}</b>: inquadra la via e premi <b>Aggancia e Verifica</b>.`, "#3b82f6");
       } catch (err) {
         document.getElementById("fallbackCameraInput").click();
       }
@@ -901,7 +914,7 @@
     async function handleFallbackPhoto(e) {
       const file = e.target.files[0];
       if (!file) return;
-      setStatus("⚡ Lettura rapida foto...", "#f59e0b");
+      setStatus("⚡ Lettura foto...", "#f59e0b");
       const img = new Image();
       const url = URL.createObjectURL(file);
       img.onload = async () => {
@@ -944,7 +957,7 @@
 
     async function processOcrDataUrl(dataUrl) {
       const debugBox = document.getElementById("ocrDebugBox");
-      setStatus("⚡ Estrazione via in corso...", "#f59e0b");
+      setStatus("⚡ Aggancio via e verifica...", "#f59e0b");
       try {
         const cleanText = (await runOcrEngine(dataUrl)).trim();
         if (cleanText) {
@@ -955,7 +968,7 @@
         const extracted = extractStreetLineFast(cleanText);
         if (extracted) {
           document.getElementById("singleAddrInput").value = extracted;
-          openQuickProductPicker();
+          await verifyAndAddSingleAddress(extracted);
         } else {
           showAddressFieldError("Nessuna Via/Piazza/Contrada/Vico trovata. Riscansiona o scrivila!", true);
         }
@@ -964,7 +977,7 @@
       }
     }
 
-    // --- GEOCODIFICA BATCH (QUANDO PREMI ORDINA O MAPPA) ---
+    // --- GEOCODIFICA ---
     function isInsideCataniaProvince(lat, lon) {
       return lat >= CT_BOUNDS.minLat && lat <= CT_BOUNDS.maxLat && lon >= CT_BOUNDS.minLon && lon <= CT_BOUNDS.maxLon;
     }
