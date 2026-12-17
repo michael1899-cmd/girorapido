@@ -193,19 +193,19 @@
     }
     #liveVideo {
       width: 100%;
-      max-height: 300px;
+      max-height: 290px;
       object-fit: cover;
       display: block;
     }
     .scan-frame {
       position: absolute;
-      top: 18%;
+      top: 26%;
       left: 6%;
       right: 6%;
-      bottom: 18%;
+      bottom: 26%;
       border: 2px dashed #10b981;
       border-radius: 10px;
-      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.38);
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.42);
       pointer-events: none;
       display: flex;
       align-items: flex-end;
@@ -213,7 +213,7 @@
       padding-bottom: 6px;
     }
     .scan-frame span {
-      background: rgba(11, 17, 32, 0.88);
+      background: rgba(11, 17, 32, 0.9);
       color: #6ee7b7;
       font-size: 11px;
       font-weight: 700;
@@ -257,7 +257,7 @@
       margin-top: 8px;
     }
     .prod-btn {
-      padding: 12px 6px;
+      padding: 13px 6px;
       border-radius: 10px;
       font-size: 13px;
       font-weight: 800;
@@ -294,7 +294,7 @@
       padding: 8px;
       margin-top: 8px;
       white-space: pre-wrap;
-      max-height: 95px;
+      max-height: 80px;
       overflow-y: auto;
     }
 
@@ -350,7 +350,7 @@
   <header>
     <div>
       <h1>GiroRapido 100</h1>
-      <div id="headerSub" class="sub">Comune: Paternò • Giro Stradale & Rientro</div>
+      <div id="headerSub" class="sub">Comune: Paternò • Inserimento Rapido</div>
     </div>
     <button class="btn btn-sm" onclick="toggleSettings()">⚙️ Impostazioni</button>
   </header>
@@ -368,16 +368,16 @@
       <label>📍 Punto di PARTENZA e RIENTRO</label>
       <input id="startInput" type="text" placeholder="Es. Via Vittorio Emanuele 120, Paternò" />
 
-      <label>🏘️ Paese / Comune target nella scansione</label>
+      <label>🏘️ Comune predefinito per la mappa</label>
       <input id="defaultCityInput" type="text" placeholder="Es. Paternò" value="Paternò" />
 
       <button class="btn btn-green btn-full" onclick="saveSettings()">💾 Salva Impostazioni</button>
     </div>
 
-    <!-- INSERIMENTO & SCANSIONE FOTO -->
+    <!-- INSERIMENTO RAPIDO & SCANSIONE FOTO -->
     <div class="card">
       <div class="pill-tabs">
-        <button id="tabScan" class="btn active" onclick="switchTab('scan')">📷 Scansione Foto</button>
+        <button id="tabScan" class="btn active" onclick="switchTab('scan')">📷 Scansione Rapida</button>
         <button id="tabBulk" class="btn" onclick="switchTab('bulk')">📋 Lista Multipla</button>
       </div>
 
@@ -394,11 +394,11 @@
         <div id="cameraBox" class="camera-box hidden" style="margin-top:10px;">
           <video id="liveVideo" autoplay playsinline muted></video>
           <div class="scan-frame">
-            <span>Inquadra l'etichetta con PATERNÒ: verrà presa solo via + numero di Paternò</span>
+            <span>Inquadra SOLO la riga con Via / Piazza / Contrada / Vico</span>
           </div>
           <div class="camera-controls">
             <button class="btn btn-green" style="flex:2;padding:13px;font-size:15px;" onclick="captureAndScanFrame()">
-              📸 Scansiona Foto
+              📸 Aggancia Via
             </button>
             <button class="btn btn-danger" style="flex:1;" onclick="closeLiveCamera()">
               Chiudi
@@ -409,17 +409,17 @@
         <input type="file" id="fallbackCameraInput" accept="image/*" capture="environment" onchange="handleFallbackPhoto(event)" />
 
         <div style="margin-top:10px;">
-          <label>Via e numero civico riconosciuti per Paternò:</label>
+          <label>Via, Piazza, Contrada o Vico + numero civico:</label>
           <div class="row">
             <input
               id="singleAddrInput"
               type="text"
               style="flex:1;margin:0;"
-              placeholder="Es. Via Circumvallazione 210, Paternò"
+              placeholder="Es. Via Roma 42"
               oninput="clearAddressFieldError()"
-              onkeydown="if(event.key==='Enter'){event.preventDefault();validateAndPromptProduct();}"
+              onkeydown="if(event.key==='Enter'){event.preventDefault();openQuickProductPicker();}"
             />
-            <button id="btnNextAddr" class="btn btn-green" onclick="validateAndPromptProduct()">Avanti →</button>
+            <button id="btnNextAddr" class="btn btn-green" onclick="openQuickProductPicker()">Aggiungi →</button>
           </div>
           <div id="addrFieldError" class="inline-error hidden"></div>
         </div>
@@ -427,7 +427,7 @@
         <div id="ocrDebugBox" class="ocr-raw hidden"></div>
 
         <div id="productPromptBox" class="product-prompt hidden">
-          <div style="font-size:12px;color:#9ca3af;">Indirizzo verificato per Paternò:</div>
+          <div style="font-size:12px;color:#9ca3af;">Pronto da inserire (modifica sopra se serve):</div>
           <div id="pendingAddrText" style="font-size:15px;font-weight:800;color:#fff;margin:2px 0 6px;"></div>
 
           <div class="mic-banner">
@@ -437,7 +437,6 @@
             </button>
           </div>
 
-          <div style="font-size:13px;font-weight:700;color:#6ee7b7;">Oppure aggiungi subito toccando:</div>
           <div class="product-grid">
             <button class="prod-btn pacco" onclick="confirmAddWithProduct('Pacco')">
               <span>📦</span>
@@ -465,7 +464,7 @@
         </select>
 
         <label>Incolla fino a 100 indirizzi (uno per riga):</label>
-        <textarea id="bulkTextarea" placeholder="Via Vittorio Emanuele 120, Paternò&#10;Contrada Schettino 14, Paternò&#10;Piazza Indipendenza 1, Paternò&#10;Vico Teatro 5, Paternò"></textarea>
+        <textarea id="bulkTextarea" placeholder="Via Vittorio Emanuele 120, Paternò&#10;Contrada Schettino, Paternò&#10;Piazza Indipendenza 1, Paternò&#10;Vico Teatro 5, Paternò"></textarea>
         <button class="btn btn-primary btn-full" onclick="addBulkAddresses()">➕ Importa Subito nella Lista</button>
       </div>
     </div>
@@ -501,7 +500,7 @@
     </div>
   </div>
 
-  <!-- MODALE MAPPA SEGNAPOSTO (SOLO FERMATE NON EFFETTUATE) -->
+  <!-- MODALE MAPPA SEGNAPOSTO -->
   <div id="pinsMapModal" class="map-modal hidden">
     <div class="map-modal-header">
       <div>
@@ -526,11 +525,10 @@
 
     let stops = JSON.parse(localStorage.getItem("gr100_stops") || "[]");
     let config = JSON.parse(localStorage.getItem("gr100_config") || '{"start":"","defaultCity":"Paternò"}');
-    let pendingAddressObj = null;
+    let pendingRawAddress = "";
     let activeFilter = "ALL";
     let videoStream = null;
     let leafletMap = null;
-    let isCheckingAddress = false;
     let activeSpeechRec = null;
     let cachedStartGeo = null;
 
@@ -547,7 +545,7 @@
     }
 
     function updateHeaderSub() {
-      document.getElementById("headerSub").textContent = `Comune: ${getTargetCity()} • Giro Stradale & Rientro`;
+      document.getElementById("headerSub").textContent = `Comune: ${getTargetCity()} • Inserimento Rapido`;
     }
 
     function init() {
@@ -565,23 +563,25 @@
       sb.classList.add("show");
     }
 
-    function showAddressFieldError(msg) {
-      const inp = document.getElementById("singleAddrInput");
-      const errBox = document.getElementById("addrFieldError");
-      inp.classList.add("input-error");
-      errBox.textContent = "❌ " + msg;
-      errBox.classList.remove("hidden");
-      alert("⚠️ " + msg + "\n\nCorreggilo qui sotto!");
-      inp.focus();
-      inp.select();
-    }
-
     function clearAddressFieldError() {
       const inp = document.getElementById("singleAddrInput");
       const errBox = document.getElementById("addrFieldError");
       inp.classList.remove("input-error");
       errBox.classList.add("hidden");
       errBox.textContent = "";
+    }
+
+    function showAddressFieldError(msg, withRescanBtn = false) {
+      clearAddressFieldError();
+      const inp = document.getElementById("singleAddrInput");
+      const errBox = document.getElementById("addrFieldError");
+      inp.classList.add("input-error");
+      errBox.innerHTML = `❌ ${msg}` + (withRescanBtn
+        ? `<div style="margin-top:8px;"><button class="btn btn-primary btn-sm" onclick="openLiveCamera()">📷 Riscansiona</button></div>`
+        : "");
+      errBox.classList.remove("hidden");
+      inp.focus();
+      inp.select();
     }
 
     function toggleSettings() {
@@ -622,62 +622,31 @@
       renderStops();
     }
 
-    function extractPaternoAddressFromPhotoText(rawText) {
-      const city = getTargetCity();
-      const cityPattern = new RegExp(`\\b${escapeRegExp(stripAccents(city))}\\b`, "i");
-
+    // --- ESTRAZIONE DIRETTA E VELOCE: AGGANCIA SOLO VIA / PIAZZA / CONTRADA / VICO (NIENTE RICERCA PATERNÒ) ---
+    function extractStreetLineFast(rawText) {
       const lines = rawText
         .split(/\n+/)
         .map(l => l.replace(/[^a-zA-Z0-9àèéìòùÀÈÉÌÒÙ'.,\-\/\s]/g, " ").replace(/\s+/g, " ").trim())
-        .filter(l => l.length > 1);
+        .filter(l => l.length > 2);
 
-      if (!lines.length) return "";
-
-      const cityLineIndices = [];
-      lines.forEach((line, idx) => {
-        if (cityPattern.test(stripAccents(line))) {
-          cityLineIndices.push(idx);
-        }
-      });
-
-      if (cityLineIndices.length > 0) {
-        for (const cIdx of cityLineIndices) {
-          const sameLineMatch = lines[cIdx].match(STREET_PREFIX_REGEX);
-          if (sameLineMatch) {
-            const candidate = lines[cIdx].slice(sameLineMatch.index).trim();
-            if (/\b\d+[a-zA-Z\/-]*\b/.test(candidate)) {
-              return `${candidate}, ${city}`;
-            }
-          }
-
-          for (let back = 1; back <= 2; back++) {
-            const prevIdx = cIdx - back;
-            if (prevIdx < 0) break;
-            const prevLine = lines[prevIdx];
-            if (/\b(mittente|da\s*:|spedito\s+da|reso\s+a)\b/i.test(prevLine)) continue;
-            const m = prevLine.match(STREET_PREFIX_REGEX);
-            if (m) {
-              const streetAndNum = prevLine.slice(m.index).trim();
-              if (/\b\d+[a-zA-Z\/-]*\b/.test(streetAndNum)) {
-                return `${streetAndNum}, ${city}`;
-              }
-            }
-          }
-        }
-      }
+      let firstMatchWithoutNum = "";
 
       for (const line of lines) {
-        if (/\b(mittente|da\s*:|spedito\s+da|reso\s+a)\b/i.test(line)) continue;
         const m = line.match(STREET_PREFIX_REGEX);
-        if (m) {
-          const streetAndNum = line.slice(m.index).trim();
-          if (/\b\d+[a-zA-Z\/-]*\b/.test(streetAndNum)) {
-            return `${streetAndNum}, ${city}`;
-          }
+        if (!m) continue;
+
+        let part = line.slice(m.index).trim();
+        // Pulisce la virgola tra via e civico: "Via Roma, 42" -> "Via Roma 42"
+        part = part.replace(/^([^,]+),\s*(\d+[a-zA-Z\/-]*)/, "$1 $2");
+        // Taglia eventuale CAP o altro testo dopo il numero
+        const withNumMatch = part.match(/^(.+?\b\d+[a-zA-Z\/-]*)\b/);
+        if (withNumMatch) {
+          return withNumMatch[1].trim();
         }
+        if (!firstMatchWithoutNum) firstMatchWithoutNum = part.trim();
       }
 
-      return "";
+      return firstMatchWithoutNum;
     }
 
     function extractFromStreetPrefix(text) {
@@ -689,12 +658,9 @@
       return cleaned;
     }
 
-    // Normalizza mantenendo intatti nomi come "Via Catania", rimuovendo la virgola prima del civico
     function normalizeAddress(raw) {
       let clean = extractFromStreetPrefix(raw)
-        // Toglie ", Catania" o ", CT" solo a fine stringa (provincia), MAI "Via Catania"
         .replace(/,\s*(catania|ct)\s*$/i, "")
-        // Toglie la virgola tra via e numero civico: "Via Roma, 42" -> "Via Roma 42"
         .replace(/^([^,]+),\s*(\d+[a-zA-Z\/-]*)/, "$1 $2")
         .replace(/\s+/g, " ")
         .replace(/,\s*,/g, ",")
@@ -712,12 +678,6 @@
       return clean;
     }
 
-    function extractHouseNumber(addrText) {
-      const noCity = addrText.replace(/,\s*[^,]+$/, "");
-      const m = noCity.match(/\b(\d+[a-zA-Z\/-]*)\b/);
-      return m ? m[1].toLowerCase() : "";
-    }
-
     function stripHouseNumberFromStreet(streetText) {
       return streetText
         .replace(/,/g, " ")
@@ -726,7 +686,6 @@
         .trim();
     }
 
-    // Ricava il cognome/parola finale della via per fallback su OSM (es. "Via Camillo Benso Conte di Cavour" -> "Via Cavour")
     function buildShortStreetVariant(streetNoNum) {
       const m = streetNoNum.match(/^(via|viale|corso|piazza|piazzale|contrada|c\.da|cda|vico|vicolo|strada|largo|traversa)\s+(.+)$/i);
       if (!m) return "";
@@ -737,17 +696,13 @@
       return `${prefix} ${words[words.length - 1]}`;
     }
 
-    // --- VERIFICA IMMEDIATA VIA + NUMERO CIVICO ALL'INSERIMENTO SINGOLO ---
-    async function validateAndPromptProduct() {
-      if (isCheckingAddress) return;
-      const inp = document.getElementById("singleAddrInput");
-      const btnNext = document.getElementById("btnNextAddr");
-      const val = inp.value.trim();
-
+    // --- APERTURA ISTANTANEA SCELTA TIPOLOGIA (ZERO ATTESE ONLINE) ---
+    function openQuickProductPicker() {
+      const val = document.getElementById("singleAddrInput").value.trim();
       clearAddressFieldError();
 
       if (!val) {
-        showAddressFieldError("Inserisci via e numero civico per Paternò!");
+        showAddressFieldError("Inquadra o scrivi una Via, Piazza, Contrada o Vico!", true);
         return;
       }
       if (stops.length >= 100) {
@@ -755,43 +710,42 @@
         return;
       }
 
-      const normalized = normalizeAddress(val);
-      const civico = extractHouseNumber(normalized);
+      pendingRawAddress = normalizeAddress(val);
+      document.getElementById("pendingAddrText").textContent = pendingRawAddress;
+      document.getElementById("productPromptBox").classList.remove("hidden");
+      document.getElementById("micStatusText").textContent = `🎤 Di' "Pacco", "Raccomandata" o "Prioritario"`;
+      setStatus(`⚡ Pronto: <b>${pendingRawAddress}</b>. Tocca o di' la tipologia.`, "#10b981");
+    }
 
-      if (!civico) {
-        showAddressFieldError(`Manca il numero civico in "${val}". Correggi l'indirizzo!`);
-        return;
-      }
+    function confirmAddWithProduct(productType) {
+      const inputVal = document.getElementById("singleAddrInput").value.trim();
+      const finalRaw = normalizeAddress(inputVal || pendingRawAddress);
+      if (!finalRaw) return;
 
-      isCheckingAddress = true;
-      btnNext.disabled = true;
-      btnNext.textContent = "Verifica...";
-      setStatus(`🔍 Controllo "${normalized}"...`, "#3b82f6");
+      stopVoiceProductRecognition();
+      stops.push({
+        id: Date.now() + Math.random(),
+        raw: finalRaw,
+        product: productType,
+        lat: null,
+        lon: null,
+        label: "",
+        done: false
+      });
 
-      try {
-        const geo = await geocodeInTargetCity(normalized);
-        if (!geo) {
-          showAddressFieldError(`Indirizzo "${val}" non trovato a ${getTargetCity()}. Correggilo!`);
-          setStatus(`❌ Indirizzo non valido: correggilo qui sotto.`, "#ef4444");
-          return;
-        }
+      document.getElementById("singleAddrInput").value = "";
+      clearAddressFieldError();
+      pendingRawAddress = "";
+      document.getElementById("productPromptBox").classList.add("hidden");
+      document.getElementById("ocrDebugBox").classList.add("hidden");
+      saveStops();
+      setStatus(`✅ Aggiunto <b>${productType}</b>: <b>${finalRaw}</b>.`, "#10b981");
+    }
 
-        pendingAddressObj = {
-          raw: normalized,
-          lat: geo.lat,
-          lon: geo.lon,
-          label: geo.label
-        };
-
-        document.getElementById("pendingAddrText").textContent = geo.label || normalized;
-        document.getElementById("productPromptBox").classList.remove("hidden");
-        document.getElementById("micStatusText").textContent = `🎤 Di' "Pacco", "Raccomandata" o "Prioritario"`;
-        setStatus(`✅ Indirizzo valido per ${getTargetCity()}: <b>${geo.label || normalized}</b>.`, "#10b981");
-      } finally {
-        isCheckingAddress = false;
-        btnNext.disabled = false;
-        btnNext.textContent = "Avanti →";
-      }
+    function cancelPendingAddress() {
+      stopVoiceProductRecognition();
+      pendingRawAddress = "";
+      document.getElementById("productPromptBox").classList.add("hidden");
     }
 
     // --- MICROFONO VOCALE TIPOLOGIA ---
@@ -832,15 +786,11 @@
           confirmAddWithProduct(detectedType);
         } else {
           statusEl.textContent = `⚠️ Sentito "${spoken}". Ripeti Pacco, Raccomandata o Prioritario.`;
-          alert(`⚠️ Non ho riconosciuto "${spoken}". Di' Pacco, Raccomandata o Prioritario.`);
         }
       };
 
-      rec.onerror = (ev) => {
+      rec.onerror = () => {
         statusEl.textContent = "🎤 Microfono non disponibile. Usa i pulsanti qui sotto.";
-        if (ev.error === "not-allowed") {
-          alert("⚠️ Consenti l'accesso al microfono nelle impostazioni del browser.");
-        }
       };
 
       rec.onend = () => {
@@ -863,40 +813,12 @@
       if (btnMic) btnMic.textContent = "🎤 Apri Microfono";
     }
 
-    function cancelPendingAddress() {
-      stopVoiceProductRecognition();
-      pendingAddressObj = null;
-      document.getElementById("productPromptBox").classList.add("hidden");
-    }
-
-    function confirmAddWithProduct(productType) {
-      if (!pendingAddressObj) return;
-      stopVoiceProductRecognition();
-      stops.push({
-        id: Date.now() + Math.random(),
-        raw: pendingAddressObj.raw,
-        product: productType,
-        lat: pendingAddressObj.lat,
-        lon: pendingAddressObj.lon,
-        label: pendingAddressObj.label,
-        done: false
-      });
-      document.getElementById("singleAddrInput").value = "";
-      clearAddressFieldError();
-      pendingAddressObj = null;
-      document.getElementById("productPromptBox").classList.add("hidden");
-      document.getElementById("ocrDebugBox").classList.add("hidden");
-      saveStops();
-      refreshOpenMapMarkers();
-      setStatus(`✅ Tappa aggiunta (<b>${productType}</b>): <b>${stops[stops.length - 1].label || stops[stops.length - 1].raw}</b>.`, "#10b981");
-    }
-
     function addBulkAddresses() {
       const ta = document.getElementById("bulkTextarea");
       const prodType = document.getElementById("bulkProductSelect").value || "Pacco";
       const lines = ta.value.split(/\n+/).map(l => l.trim()).filter(Boolean);
       if (!lines.length) {
-        alert("⚠️ Nessun indirizzo incollato. Inseriscili di nuovo!");
+        alert("⚠️ Nessun indirizzo incollato.");
         ta.focus();
         return;
       }
@@ -921,8 +843,9 @@
       setStatus(`✅ Importati ${added} elementi (${prodType}). Premi <b>Ordina Giro Stradale</b> o <b>Mappa Segnaposto</b>.`, "#10b981");
     }
 
-    // --- FOTOCAMERA LIVE & SCANSIONE FOTO ---
+    // --- FOTOCAMERA LIVE & SCANSIONE VELOCE ---
     async function openLiveCamera() {
+      clearAddressFieldError();
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         document.getElementById("fallbackCameraInput").click();
         return;
@@ -937,7 +860,7 @@
         await video.play();
         document.getElementById("cameraBox").classList.remove("hidden");
         document.getElementById("btnOpenCamera").classList.add("hidden");
-        setStatus("📷 Inquadra l'etichetta e premi <b>Scansiona Foto</b>.", "#3b82f6");
+        setStatus("📷 Inquadra solo la riga della via e premi <b>Aggancia Via</b>.", "#3b82f6");
       } catch (err) {
         document.getElementById("fallbackCameraInput").click();
       }
@@ -959,18 +882,18 @@
       const vw = video.videoWidth;
       const vh = video.videoHeight;
       const cropX = Math.round(vw * 0.05);
-      const cropY = Math.round(vh * 0.16);
+      const cropY = Math.round(vh * 0.24);
       const cropW = Math.round(vw * 0.90);
-      const cropH = Math.round(vh * 0.68);
+      const cropH = Math.round(vh * 0.52);
 
       const canvas = document.createElement("canvas");
       canvas.width = cropW;
       canvas.height = cropH;
       const ctx = canvas.getContext("2d");
-      ctx.filter = "grayscale(100%) contrast(185%) brightness(105%)";
+      ctx.filter = "grayscale(100%) contrast(190%) brightness(105%)";
       ctx.drawImage(video, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
 
-      const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
       closeLiveCamera();
       await processOcrDataUrl(dataUrl);
     }
@@ -978,12 +901,12 @@
     async function handleFallbackPhoto(e) {
       const file = e.target.files[0];
       if (!file) return;
-      setStatus("🔍 Elaborazione foto...", "#f59e0b");
+      setStatus("⚡ Lettura rapida foto...", "#f59e0b");
       const img = new Image();
       const url = URL.createObjectURL(file);
       img.onload = async () => {
         URL.revokeObjectURL(url);
-        const maxDim = 1400;
+        const maxDim = 1200;
         let w = img.width, h = img.height;
         if (w > maxDim || h > maxDim) {
           const s = Math.min(maxDim / w, maxDim / h);
@@ -994,9 +917,9 @@
         canvas.width = w;
         canvas.height = h;
         const ctx = canvas.getContext("2d");
-        ctx.filter = "grayscale(100%) contrast(180%)";
+        ctx.filter = "grayscale(100%) contrast(185%)";
         ctx.drawImage(img, 0, 0, w, h);
-        await processOcrDataUrl(canvas.toDataURL("image/jpeg", 0.92));
+        await processOcrDataUrl(canvas.toDataURL("image/jpeg", 0.9));
       };
       img.src = url;
       e.target.value = "";
@@ -1006,13 +929,13 @@
       const promise = Tesseract.recognize(dataUrl, "eng", {
         logger: m => {
           if (m.status === "recognizing text" && typeof m.progress === "number") {
-            setStatus(`🔍 Lettura foto in corso: ${Math.round(m.progress * 100)}%...`, "#f59e0b");
+            setStatus(`⚡ Lettura: ${Math.round(m.progress * 100)}%...`, "#f59e0b");
           }
         }
       });
 
       const timeoutPromise = new Promise((_, reject) =>
-        setTimeout(() => reject(new Error("Timeout OCR")), 18000)
+        setTimeout(() => reject(new Error("Timeout OCR")), 14000)
       );
 
       const res = await Promise.race([promise, timeoutPromise]);
@@ -1021,28 +944,27 @@
 
     async function processOcrDataUrl(dataUrl) {
       const debugBox = document.getElementById("ocrDebugBox");
-      setStatus(`🔍 Ricerca via e numero per ${getTargetCity()} nella foto...`, "#f59e0b");
+      setStatus("⚡ Estrazione via in corso...", "#f59e0b");
       try {
         const cleanText = (await runOcrEngine(dataUrl)).trim();
         if (cleanText) {
-          debugBox.textContent = "Testo letto nella foto:\n" + cleanText;
+          debugBox.textContent = "Letto:\n" + cleanText;
           debugBox.classList.remove("hidden");
         }
 
-        const extracted = extractPaternoAddressFromPhotoText(cleanText);
+        const extracted = extractStreetLineFast(cleanText);
         if (extracted) {
-          const normalized = normalizeAddress(extracted);
-          document.getElementById("singleAddrInput").value = normalized;
-          await validateAndPromptProduct();
+          document.getElementById("singleAddrInput").value = extracted;
+          openQuickProductPicker();
         } else {
-          showAddressFieldError(`Nessuna via con numero per ${getTargetCity()} rilevata nella foto. Inseriscila qui sotto!`);
+          showAddressFieldError("Nessuna Via/Piazza/Contrada/Vico trovata. Riscansiona o scrivila!", true);
         }
       } catch (err) {
-        showAddressFieldError("Scansione foto non riuscita. Inserisci via e numero per Paternò qui sotto!");
+        showAddressFieldError("Scansione non riuscita. Riscansiona o scrivi la via!", true);
       }
     }
 
-    // --- GEOCODIFICA MULTI-FALLBACK SU PATERNÒ ---
+    // --- GEOCODIFICA BATCH (QUANDO PREMI ORDINA O MAPPA) ---
     function isInsideCataniaProvince(lat, lon) {
       return lat >= CT_BOUNDS.minLat && lat <= CT_BOUNDS.maxLat && lon >= CT_BOUNDS.minLon && lon <= CT_BOUNDS.maxLon;
     }
@@ -1125,7 +1047,6 @@
       const streetNoNum = stripHouseNumberFromStreet(streetWithNum);
       const shortVariant = buildShortStreetVariant(streetNoNum);
 
-      // 1) Prova Photon subito per velocità (ha indice tollerante su vie e civici)
       const pHit1 = await queryPhotonFallback(streetWithNum, streetWithNum);
       if (pHit1) return pHit1;
 
@@ -1139,18 +1060,17 @@
         if (pHit3) return pHit3;
       }
 
-      // 2) Fallback Nominatim (Via + Civico, poi Solo Via, poi Variante breve)
       const nHit1 = await queryNominatimOnce(`${streetWithNum}, ${city}, CT, Italia`, true, streetWithNum);
       if (nHit1) return nHit1;
 
       if (streetNoNum && streetNoNum.toLowerCase() !== streetWithNum.toLowerCase()) {
-        await new Promise(r => setTimeout(r, 350));
+        await new Promise(r => setTimeout(r, 300));
         const nHit2 = await queryNominatimOnce(`${streetNoNum}, ${city}, CT, Italia`, false, streetWithNum);
         if (nHit2) return nHit2;
       }
 
       if (shortVariant) {
-        await new Promise(r => setTimeout(r, 350));
+        await new Promise(r => setTimeout(r, 300));
         const nHit3 = await queryNominatimOnce(`${shortVariant}, ${city}, CT, Italia`, false, streetWithNum);
         if (nHit3) return nHit3;
       }
@@ -1288,7 +1208,7 @@
         if (s.lat && s.lon) {
           validStops.push(s);
         } else {
-          setStatus(`📍 Localizzazione ${i + 1} di ${stops.length} su ${getTargetCity()}...`, "#3b82f6");
+          setStatus(`📍 Localizzazione ${i + 1} di ${stops.length}...`, "#3b82f6");
           const geo = await geocodeInTargetCity(s.raw);
           if (geo) {
             s.lat = geo.lat;
@@ -1298,7 +1218,7 @@
           } else {
             failedStops.push(s);
           }
-          await new Promise(r => setTimeout(r, 250));
+          await new Promise(r => setTimeout(r, 200));
         }
       }
       return { validStops, failedStops };
@@ -1306,20 +1226,10 @@
 
     function notifyNotFoundAndPromptReentry(failedStops) {
       if (!failedStops || failedStops.length === 0) return;
-      const listTxt = failedStops.map(f => "• " + f.raw).join("\n");
-      alert(`⚠️ Indirizzo non trovato a ${getTargetCity()}:\n\n${listTxt}\n\nInseriscilo di nuovo!`);
-
       const box = document.getElementById("unmatchedBox");
-      box.innerHTML = `⚠️ <b>Indirizzo non trovato (inseriscilo di nuovo)</b>:<br>• ` +
+      box.innerHTML = `⚠️ <b>Indirizzo non trovato a ${getTargetCity()}</b>:<br>• ` +
         failedStops.map(f => f.raw).join("<br>• ");
       box.classList.remove("hidden");
-
-      switchTab("scan");
-      const inp = document.getElementById("singleAddrInput");
-      inp.value = failedStops[0].raw;
-      inp.classList.add("input-error");
-      inp.focus();
-      inp.select();
     }
 
     async function optimizeRoadLoop() {
@@ -1329,14 +1239,14 @@
         return;
       }
       if (stops.length === 0) {
-        alert("⚠️ Nessuna fermata in lista. Inseriscila di nuovo!");
+        alert("⚠️ Nessuna fermata in lista.");
         return;
       }
 
       setStatus("📍 Verifica punto di partenza e rientro...", "#3b82f6");
       const startGeo = cachedStartGeo || (await geocodeInTargetCity(config.start));
       if (!startGeo) {
-        alert(`⚠️ Punto di partenza/rientro "${config.start}" non trovato a ${getTargetCity()}. Correggilo!`);
+        alert(`⚠️ Punto di partenza/rientro "${config.start}" non trovato a ${getTargetCity()}.`);
         toggleSettings();
         return;
       }
@@ -1358,7 +1268,7 @@
         return;
       }
 
-      setStatus(`🛣️ Calcolo sequenza stradale ottimale su ${activeStops.length} fermate (senza traffico)...`, "#3b82f6");
+      setStatus(`🛣️ Calcolo giro stradale (${activeStops.length} fermate)...`, "#3b82f6");
 
       const allPoints = [
         { lat: startGeo.lat, lon: startGeo.lon },
@@ -1372,7 +1282,7 @@
       stops = [...orderedActive, ...doneStops, ...failedStops];
       saveStops();
       refreshOpenMapMarkers();
-      setStatus(`✅ Giro stradale ordinato (${orderedActive.length} fermate) con partenza e rientro a <b>${startGeo.label}</b>.`, "#10b981");
+      setStatus(`✅ Giro ordinato (${orderedActive.length} fermate) con rientro a <b>${startGeo.label}</b>.`, "#10b981");
     }
 
     // --- MAPPA SEGNAPOSTO ---
@@ -1380,9 +1290,7 @@
       if (!leafletMap) return;
 
       leafletMap.eachLayer(layer => {
-        if (layer instanceof L.Marker) {
-          leafletMap.removeLayer(layer);
-        }
+        if (layer instanceof L.Marker) leafletMap.removeLayer(layer);
       });
 
       const activeStops = stops.filter(s => !s.done && s.lat && s.lon);
@@ -1449,7 +1357,7 @@
     async function openAllPinsMap() {
       const pendingStops = stops.filter(s => !s.done);
       if (pendingStops.length === 0) {
-        alert("⚠️ Non ci sono fermate attive da mostrare sulla mappa.");
+        alert("⚠️ Non ci sono fermate attive da mostrare.");
         return;
       }
 
@@ -1488,8 +1396,6 @@
 
         drawMapPins();
       }, 80);
-
-      setStatus(`📍 Mostrati ${activeValid.length} segnaposto attivi sulla mappa.`, "#8b5cf6");
     }
 
     function closeAllPinsMap() {
@@ -1555,7 +1461,7 @@
             <div class="stop-num">${s.done ? "✓" : rank}</div>
             <div class="stop-info" onclick="toggleDone(${s.id})">
               <div class="stop-title">${getProductBadge(s.product)}${s.label || s.raw}</div>
-              <div class="stop-meta">${s.done ? "✓ Effettuata (rimossa dalla mappa)" : (s.lat ? `✅ Posizionato (${s.raw})` : `⏳ Da localizzare: ${s.raw}`)}</div>
+              <div class="stop-meta">${s.done ? "✓ Effettuata (rimossa dalla mappa)" : (s.lat ? `✅ Posizionato (${s.raw})` : `⏳ Inserito: ${s.raw}`)}</div>
             </div>
             ${s.done ? "" : `<a href="${pinUrl}" target="_blank" class="btn btn-sm btn-purple">📍 Pin</a>`}
             <button class="btn btn-sm btn-danger" onclick="removeStop(${s.id})">✕</button>
