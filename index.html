@@ -95,12 +95,26 @@
       border-color: var(--danger) !important;
       box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.35);
     }
+    input.input-verified {
+      border-color: var(--accent2) !important;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.28);
+    }
     .inline-error {
       background: rgba(239, 68, 68, 0.16);
       border: 1px solid var(--danger);
       color: #fecaca;
       border-radius: 10px;
       padding: 9px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+    .verified-note {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid var(--accent2);
+      color: #a7f3d0;
+      border-radius: 10px;
+      padding: 8px 11px;
       font-size: 12px;
       font-weight: 700;
       margin-top: 6px;
@@ -331,7 +345,7 @@
   <header>
     <div>
       <h1>GiroRapido 100</h1>
-      <div id="headerSub" class="sub">Comune: Paternò • Inserimento a Blocchi</div>
+      <div id="headerSub" class="sub">Comune: Paternò • Blocco: Pacco</div>
     </div>
     <button class="btn btn-sm" onclick="toggleSettings()">⚙️ Impostazioni</button>
   </header>
@@ -352,7 +366,12 @@
       <label>🏘️ Comune per verifica via e mappa</label>
       <input id="defaultCityInput" type="text" placeholder="Es. Paternò" value="Paternò" />
 
-      <button class="btn btn-green btn-full" onclick="saveSettings()">💾 Salva Impostazioni</button>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:4px;cursor:pointer;">
+        <input id="autoRescanCheckbox" type="checkbox" checked style="width:auto;margin:0;" />
+        <span>Riavvia automaticamente la fotocamera dopo aver premuto Aggiungi</span>
+      </label>
+
+      <button class="btn btn-green btn-full" style="margin-top:10px;" onclick="saveSettings()">💾 Salva Impostazioni</button>
     </div>
 
     <!-- INSERIMENTO A BLOCCHI & SCANSIONE FOTO -->
@@ -402,19 +421,21 @@
         <input type="file" id="fallbackCameraInput" accept="image/*" capture="environment" onchange="handleFallbackPhoto(event)" />
 
         <div style="margin-top:10px;">
-          <label>Via, Piazza, Contrada o Vico (verifica immediata all'inserimento):</label>
+          <label>Indirizzo verificato (puoi modificarlo prima di premere Aggiungi):</label>
           <div class="row">
             <input
               id="singleAddrInput"
               type="text"
               style="flex:1;margin:0;"
               placeholder="Es. Via Roma 42"
-              oninput="clearAddressFieldError()"
-              onkeydown="if(event.key==='Enter'){event.preventDefault();verifyAndAddSingleAddress();}"
+              oninput="onSingleInputEdited()"
+              onkeydown="if(event.key==='Enter'){event.preventDefault();handleSingleEnterOrAdd();}"
             />
-            <button id="btnAddVerify" class="btn btn-green" onclick="verifyAndAddSingleAddress()">+ Aggiungi</button>
+            <button id="btnVerifyOnly" type="button" class="btn btn-primary btn-sm" onclick="verifySingleAddressOnly()">Verifica</button>
+            <button id="btnAddConfirmed" type="button" class="btn btn-green" onclick="addVerifiedAddressAndRescan()">+ Aggiungi</button>
           </div>
           <div id="addrFieldError" class="inline-error hidden"></div>
+          <div id="addrVerifiedNote" class="verified-note hidden"></div>
         </div>
 
         <div id="ocrDebugBox" class="ocr-raw hidden"></div>
@@ -482,18 +503,23 @@
     const STREET_PREFIX_REGEX = /\b(via|viale|corso|piazza|piazzale|contrada|c\.da|cda|vico|vicolo|strada|largo|traversa|traverse|salita|discesa|borgo|piano)\b/i;
 
     let stops = JSON.parse(localStorage.getItem("gr100_stops") || "[]");
-    let config = JSON.parse(localStorage.getItem("gr100_config") || '{"start":"","defaultCity":"Paternò","productMode":"Pacco"}');
+    let config = JSON.parse(localStorage.getItem("gr100_config") || '{"start":"","defaultCity":"Paternò","productMode":"Pacco","autoRescan":true}');
     let activeProductMode = config.productMode || "Pacco";
+    let verifiedCandidate = null; // { raw, lat, lon, label }
     let activeFilter = "ALL";
     let videoStream = null;
     let leafletMap = null;
-    let isSubmittingSingle = false;
+    let isVerifyingSingle = false;
     let isImportingBulk = false;
     let activeSpeechRec = null;
     let cachedStartGeo = null;
 
     function getTargetCity() {
       return (config.defaultCity || "Paternò").trim();
+    }
+
+    function isAutoRescanEnabled() {
+      return config.autoRescan !== false;
     }
 
     function stripAccents(str) {
@@ -527,6 +553,7 @@
     function init() {
       document.getElementById("startInput").value = config.start || "";
       document.getElementById("defaultCityInput").value = config.defaultCity || "Paternò";
+      document.getElementById("autoRescanCheckbox").checked = isAutoRescanEnabled();
       setActiveProductMode(activeProductMode);
       renderStops();
     }
@@ -539,16 +566,32 @@
       sb.classList.add("show");
     }
 
-    function clearAddressFieldError() {
+    function clearFieldFeedback() {
       const inp = document.getElementById("singleAddrInput");
       const errBox = document.getElementById("addrFieldError");
+      const verBox = document.getElementById("addrVerifiedNote");
       inp.classList.remove("input-error");
+      inp.classList.remove("input-verified");
       errBox.classList.add("hidden");
       errBox.textContent = "";
+      verBox.classList.add("hidden");
+      verBox.textContent = "";
+    }
+
+    function onSingleInputEdited() {
+      verifiedCandidate = null;
+      const inp = document.getElementById("singleAddrInput");
+      const errBox = document.getElementById("addrFieldError");
+      const verBox = document.getElementById("addrVerifiedNote");
+      inp.classList.remove("input-error");
+      inp.classList.remove("input-verified");
+      errBox.classList.add("hidden");
+      verBox.classList.add("hidden");
     }
 
     function showAddressFieldError(msg, withRescanBtn = false) {
-      clearAddressFieldError();
+      clearFieldFeedback();
+      verifiedCandidate = null;
       const inp = document.getElementById("singleAddrInput");
       const errBox = document.getElementById("addrFieldError");
       inp.classList.add("input-error");
@@ -560,6 +603,15 @@
       inp.select();
     }
 
+    function showVerifiedFeedback(geoLabel) {
+      clearFieldFeedback();
+      const inp = document.getElementById("singleAddrInput");
+      const verBox = document.getElementById("addrVerifiedNote");
+      inp.classList.add("input-verified");
+      verBox.textContent = `✅ Verificato: ${geoLabel} — Modifica se serve, poi premi + Aggiungi`;
+      verBox.classList.remove("hidden");
+    }
+
     function toggleSettings() {
       document.getElementById("settingsCard").classList.toggle("hidden");
     }
@@ -567,6 +619,7 @@
     function saveSettings() {
       config.start = document.getElementById("startInput").value.trim();
       config.defaultCity = document.getElementById("defaultCityInput").value.trim() || "Paternò";
+      config.autoRescan = document.getElementById("autoRescanCheckbox").checked;
       cachedStartGeo = null;
       localStorage.setItem("gr100_config", JSON.stringify(config));
       updateHeaderSub();
@@ -670,17 +723,68 @@
       return `${prefix} ${words[words.length - 1]}`;
     }
 
-    // --- VERIFICA SUBITO ALL'INSERIMENTO (SINGOLO) ---
-    async function verifyAndAddSingleAddress(overrideText = "") {
-      if (isSubmittingSingle) return;
+    // --- VERIFICA SENZA AGGIUNGERE SUBITO (LASCIA MODIFICABILE PRIMA DEL TASTO AGGIUNGI) ---
+    async function verifySingleAddressOnly(overrideText = "") {
+      if (isVerifyingSingle) return false;
       const inp = document.getElementById("singleAddrInput");
-      const btn = document.getElementById("btnAddVerify");
+      const btnVer = document.getElementById("btnVerifyOnly");
       const val = (overrideText || inp.value).trim();
 
-      clearAddressFieldError();
+      clearFieldFeedback();
+      verifiedCandidate = null;
 
       if (!val) {
         showAddressFieldError("Inquadra o scrivi una Via, Piazza, Contrada o Vico!", true);
+        return false;
+      }
+
+      const norm = normalizeAddress(val);
+      isVerifyingSingle = true;
+      btnVer.disabled = true;
+      btnVer.textContent = "...";
+      setStatus(`🔍 Verifico <b>${norm}</b> a ${getTargetCity()}...`, "#3b82f6");
+
+      try {
+        const geo = await geocodeInTargetCity(norm);
+        if (!geo) {
+          showAddressFieldError(`Via "${val}" NON trovata a ${getTargetCity()}. Correggila o riscansiona!`, true);
+          setStatus(`❌ Via non trovata: correggi nel campo o riscansiona.`, "#ef4444");
+          return false;
+        }
+
+        inp.value = geo.label;
+        verifiedCandidate = {
+          raw: norm,
+          lat: geo.lat,
+          lon: geo.lon,
+          label: geo.label
+        };
+        showVerifiedFeedback(geo.label);
+        setStatus(`✅ Indirizzo verificato: puoi modificarlo o premere <b>+ Aggiungi</b>.`, "#10b981");
+        return true;
+      } finally {
+        isVerifyingSingle = false;
+        btnVer.disabled = false;
+        btnVer.textContent = "Verifica";
+      }
+    }
+
+    // Se l'utente preme Invio nel campo: se è già verificato lo aggiunge, altrimenti prima lo verifica
+    async function handleSingleEnterOrAdd() {
+      if (verifiedCandidate) {
+        await addVerifiedAddressAndRescan();
+      } else {
+        await verifySingleAddressOnly();
+      }
+    }
+
+    // Aggiunge solo quando l'utente preme "+ Aggiungi", poi riavvia automaticamente la fotocamera
+    async function addVerifiedAddressAndRescan() {
+      const inp = document.getElementById("singleAddrInput");
+      const currentVal = inp.value.trim();
+
+      if (!currentVal) {
+        showAddressFieldError("Inserisci o scansiona un indirizzo prima di aggiungere.", true);
         return;
       }
       if (stops.length >= 100) {
@@ -688,40 +792,36 @@
         return;
       }
 
-      const norm = normalizeAddress(val);
-      isSubmittingSingle = true;
-      btn.disabled = true;
-      btn.textContent = "Verifica...";
-      setStatus(`🔍 Verifico <b>${norm}</b> a ${getTargetCity()}...`, "#3b82f6");
+      const normCurrent = normalizeAddress(currentVal);
+      let toAdd = verifiedCandidate;
 
-      try {
-        const geo = await geocodeInTargetCity(norm);
-        if (!geo) {
-          showAddressFieldError(`Via "${val}" NON trovata a ${getTargetCity()}. Correggila o riscansiona prima di inserirla!`, true);
-          setStatus(`❌ Via non trovata: non inserita.`, "#ef4444");
-          return;
-        }
+      // Se l'utente ha modificato il testo dopo la verifica, verifica il nuovo testo al volo
+      if (!toAdd || normalizeAddress(toAdd.label) !== normCurrent) {
+        const ok = await verifySingleAddressOnly(currentVal);
+        if (!ok || !verifiedCandidate) return;
+        toAdd = verifiedCandidate;
+      }
 
-        stops.push({
-          id: Date.now() + Math.random(),
-          raw: norm,
-          product: activeProductMode,
-          lat: geo.lat,
-          lon: geo.lon,
-          label: geo.label,
-          done: false
-        });
+      stops.push({
+        id: Date.now() + Math.random(),
+        raw: toAdd.raw,
+        product: activeProductMode,
+        lat: toAdd.lat,
+        lon: toAdd.lon,
+        label: toAdd.label,
+        done: false
+      });
 
-        inp.value = "";
-        clearAddressFieldError();
-        document.getElementById("ocrDebugBox").classList.add("hidden");
-        saveStops();
-        refreshOpenMapMarkers();
-        setStatus(`✅ Inserito (${activeProductMode}): <b>${geo.label}</b>.`, "#10b981");
-      } finally {
-        isSubmittingSingle = false;
-        btn.disabled = false;
-        btn.textContent = "+ Aggiungi";
+      inp.value = "";
+      verifiedCandidate = null;
+      clearFieldFeedback();
+      document.getElementById("ocrDebugBox").classList.add("hidden");
+      saveStops();
+      refreshOpenMapMarkers();
+      setStatus(`✅ Aggiunto (${activeProductMode}): <b>${toAdd.label}</b>.`, "#10b981");
+
+      if (isAutoRescanEnabled()) {
+        await openLiveCamera();
       }
     }
 
@@ -858,7 +958,8 @@
 
     // --- FOTOCAMERA LIVE & SCANSIONE VELOCE ---
     async function openLiveCamera() {
-      clearAddressFieldError();
+      clearFieldFeedback();
+      verifiedCandidate = null;
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         document.getElementById("fallbackCameraInput").click();
         return;
@@ -968,7 +1069,7 @@
         const extracted = extractStreetLineFast(cleanText);
         if (extracted) {
           document.getElementById("singleAddrInput").value = extracted;
-          await verifyAndAddSingleAddress(extracted);
+          await verifySingleAddressOnly(extracted);
         } else {
           showAddressFieldError("Nessuna Via/Piazza/Contrada/Vico trovata. Riscansiona o scrivila!", true);
         }
