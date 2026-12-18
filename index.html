@@ -91,6 +91,32 @@
       margin-bottom: 10px;
       font-family: inherit;
     }
+    .addr-review-box {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      margin-top: 10px;
+    }
+    .addr-long-input {
+      width: 100%;
+      min-height: 54px;
+      background: #0f172a;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      margin-bottom: 9px;
+      font-family: inherit;
+    }
+    .addr-actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 8px;
+    }
     input.input-error {
       border-color: var(--danger) !important;
       box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.35);
@@ -339,6 +365,14 @@
       height: 34px;
       font-size: 11px;
     }
+    .pin-marker.end-pin {
+      background: #111827;
+      border-color: #f59e0b;
+      color: #fcd34d;
+      width: 34px;
+      height: 34px;
+      font-size: 11px;
+    }
   </style>
 </head>
 <body>
@@ -360,8 +394,11 @@
         <button class="btn btn-sm" onclick="toggleSettings()">Chiudi</button>
       </div>
 
-      <label>📍 Punto di PARTENZA e RIENTRO</label>
+      <label>🚀 Punto di PARTENZA</label>
       <input id="startInput" type="text" placeholder="Es. Via Vittorio Emanuele 120, Paternò" />
+
+      <label>🏁 Punto di ARRIVO</label>
+      <input id="endInput" type="text" placeholder="Es. Via Roma 1, Paternò" />
 
       <label>🏘️ Comune per verifica via e mappa</label>
       <input id="defaultCityInput" type="text" placeholder="Es. Paternò" value="Paternò" />
@@ -420,18 +457,18 @@
 
         <input type="file" id="fallbackCameraInput" accept="image/*" capture="environment" onchange="handleFallbackPhoto(event)" />
 
-        <div style="margin-top:10px;">
-          <label>Indirizzo verificato (puoi modificarlo prima di premere Aggiungi):</label>
-          <div class="row">
-            <input
-              id="singleAddrInput"
-              type="text"
-              style="flex:1;margin:0;"
-              placeholder="Es. Via Roma 42"
-              oninput="onSingleInputEdited()"
-              onkeydown="if(event.key==='Enter'){event.preventDefault();handleSingleEnterOrAdd();}"
-            />
-            <button id="btnVerifyOnly" type="button" class="btn btn-primary btn-sm" onclick="verifySingleAddressOnly()">Verifica</button>
+        <div class="addr-review-box">
+          <label>Via scansionata / verificata (riquadro esteso per correzione rapida):</label>
+          <input
+            id="singleAddrInput"
+            class="addr-long-input"
+            type="text"
+            placeholder="Es. Via Vittorio Emanuele 120, Paternò"
+            oninput="onSingleInputEdited()"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();handleSingleEnterOrAdd();}"
+          />
+          <div class="addr-actions-row">
+            <button id="btnVerifyOnly" type="button" class="btn btn-primary" onclick="verifySingleAddressOnly()">Verifica</button>
             <button id="btnAddConfirmed" type="button" class="btn btn-green" onclick="addVerifiedAddressAndRescan()">+ Aggiungi</button>
           </div>
           <div id="addrFieldError" class="inline-error hidden"></div>
@@ -503,9 +540,9 @@
     const STREET_PREFIX_REGEX = /\b(via|viale|corso|piazza|piazzale|contrada|c\.da|cda|vico|vicolo|strada|largo|traversa|traverse|salita|discesa|borgo|piano)\b/i;
 
     let stops = JSON.parse(localStorage.getItem("gr100_stops") || "[]");
-    let config = JSON.parse(localStorage.getItem("gr100_config") || '{"start":"","defaultCity":"Paternò","productMode":"Pacco","autoRescan":true}');
+    let config = JSON.parse(localStorage.getItem("gr100_config") || '{"start":"","end":"","defaultCity":"Paternò","productMode":"Pacco","autoRescan":true}');
     let activeProductMode = config.productMode || "Pacco";
-    let verifiedCandidate = null; // { raw, lat, lon, label }
+    let verifiedCandidate = null;
     let activeFilter = "ALL";
     let videoStream = null;
     let leafletMap = null;
@@ -513,9 +550,18 @@
     let isImportingBulk = false;
     let activeSpeechRec = null;
     let cachedStartGeo = null;
+    let cachedEndGeo = null;
 
     function getTargetCity() {
       return (config.defaultCity || "Paternò").trim();
+    }
+
+    function getStartAddress() {
+      return (config.start || "").trim();
+    }
+
+    function getEndAddress() {
+      return (config.end || config.start || "").trim();
     }
 
     function isAutoRescanEnabled() {
@@ -552,6 +598,7 @@
 
     function init() {
       document.getElementById("startInput").value = config.start || "";
+      document.getElementById("endInput").value = config.end || "";
       document.getElementById("defaultCityInput").value = config.defaultCity || "Paternò";
       document.getElementById("autoRescanCheckbox").checked = isAutoRescanEnabled();
       setActiveProductMode(activeProductMode);
@@ -618,13 +665,15 @@
 
     function saveSettings() {
       config.start = document.getElementById("startInput").value.trim();
+      config.end = document.getElementById("endInput").value.trim();
       config.defaultCity = document.getElementById("defaultCityInput").value.trim() || "Paternò";
       config.autoRescan = document.getElementById("autoRescanCheckbox").checked;
       cachedStartGeo = null;
+      cachedEndGeo = null;
       localStorage.setItem("gr100_config", JSON.stringify(config));
       updateHeaderSub();
       toggleSettings();
-      setStatus(`✅ Salvato: partenza/rientro e comune <b>${getTargetCity()}</b>.`, "#10b981");
+      setStatus(`✅ Salvato: partenza, arrivo e comune <b>${getTargetCity()}</b>.`, "#10b981");
     }
 
     function switchTab(tab) {
@@ -651,7 +700,6 @@
       renderStops();
     }
 
-    // --- ESTRAZIONE DIRETTA: AGGANCIA SOLO VIA / PIAZZA / CONTRADA / VICO + CIVICO ---
     function extractStreetLineFast(rawText) {
       const lines = rawText
         .split(/\n+/)
@@ -723,7 +771,6 @@
       return `${prefix} ${words[words.length - 1]}`;
     }
 
-    // --- VERIFICA SENZA AGGIUNGERE SUBITO (LASCIA MODIFICABILE PRIMA DEL TASTO AGGIUNGI) ---
     async function verifySingleAddressOnly(overrideText = "") {
       if (isVerifyingSingle) return false;
       const inp = document.getElementById("singleAddrInput");
@@ -748,7 +795,7 @@
         const geo = await geocodeInTargetCity(norm);
         if (!geo) {
           showAddressFieldError(`Via "${val}" NON trovata a ${getTargetCity()}. Correggila o riscansiona!`, true);
-          setStatus(`❌ Via non trovata: correggi nel campo o riscansiona.`, "#ef4444");
+          setStatus(`❌ Via non trovata: correggi nel riquadro o riscansiona.`, "#ef4444");
           return false;
         }
 
@@ -769,7 +816,6 @@
       }
     }
 
-    // Se l'utente preme Invio nel campo: se è già verificato lo aggiunge, altrimenti prima lo verifica
     async function handleSingleEnterOrAdd() {
       if (verifiedCandidate) {
         await addVerifiedAddressAndRescan();
@@ -778,7 +824,6 @@
       }
     }
 
-    // Aggiunge solo quando l'utente preme "+ Aggiungi", poi riavvia automaticamente la fotocamera
     async function addVerifiedAddressAndRescan() {
       const inp = document.getElementById("singleAddrInput");
       const currentVal = inp.value.trim();
@@ -795,7 +840,6 @@
       const normCurrent = normalizeAddress(currentVal);
       let toAdd = verifiedCandidate;
 
-      // Se l'utente ha modificato il testo dopo la verifica, verifica il nuovo testo al volo
       if (!toAdd || normalizeAddress(toAdd.label) !== normCurrent) {
         const ok = await verifySingleAddressOnly(currentVal);
         if (!ok || !verifiedCandidate) return;
@@ -825,7 +869,6 @@
       }
     }
 
-    // --- MICROFONO VOCALE PER CAMBIARE TIPOLOGIA AL VOLO ---
     function startVoiceModeSwitch() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       const btnMic = document.getElementById("btnMic");
@@ -890,7 +933,6 @@
       if (btnMic) btnMic.textContent = "🎤 Voce";
     }
 
-    // --- IMPORTAZIONE MULTIPLA CON VERIFICA IMMEDIATA ---
     async function addBulkAddresses() {
       if (isImportingBulk) return;
       const ta = document.getElementById("bulkTextarea");
@@ -956,7 +998,6 @@
       }
     }
 
-    // --- FOTOCAMERA LIVE & SCANSIONE VELOCE ---
     async function openLiveCamera() {
       clearFieldFeedback();
       verifiedCandidate = null;
@@ -1078,7 +1119,6 @@
       }
     }
 
-    // --- GEOCODIFICA ---
     function isInsideCataniaProvince(lat, lon) {
       return lat >= CT_BOUNDS.minLat && lat <= CT_BOUNDS.maxLat && lon >= CT_BOUNDS.minLon && lon <= CT_BOUNDS.maxLon;
     }
@@ -1192,7 +1232,6 @@
       return null;
     }
 
-    // --- ORDINAMENTO REALE SU RETE STRADALE (SENZA TRAFFICO, PARTENZA = RIENTRO) ---
     function distanceMeters(a, b) {
       const R = 6371000;
       const toRad = d => (d * Math.PI) / 180;
@@ -1233,15 +1272,19 @@
       return mat;
     }
 
-    function solveClosedRoadLoop(matrix) {
+    function solveStartToEndPath(matrix) {
       const n = matrix.length;
-      if (n <= 2) return Array.from({ length: n - 1 }, (_, i) => i + 1);
+      const startIdx = 0;
+      const endIdx = n - 1;
+      const intermediates = [];
+      for (let i = 1; i < n - 1; i++) intermediates.push(i);
 
-      const unvisited = new Set();
-      for (let i = 1; i < n; i++) unvisited.add(i);
+      if (intermediates.length === 0) return [];
+      if (intermediates.length === 1) return [intermediates[0]];
 
-      const tour = [0];
-      let curr = 0;
+      const unvisited = new Set(intermediates);
+      const tour = [startIdx];
+      let curr = startIdx;
 
       while (unvisited.size > 0) {
         let bestNext = null;
@@ -1257,29 +1300,29 @@
         unvisited.delete(bestNext);
         curr = bestNext;
       }
+      tour.push(endIdx);
 
-      function loopDistance(seq) {
+      function pathDistance(seq) {
         let total = 0;
         for (let i = 0; i < seq.length - 1; i++) {
           total += matrix[seq[i]][seq[i + 1]];
         }
-        total += matrix[seq[seq.length - 1]][0];
         return total;
       }
 
       let improved = true;
-      let bestDist = loopDistance(tour);
+      let bestDist = pathDistance(tour);
 
       while (improved) {
         improved = false;
-        for (let i = 1; i < tour.length - 1; i++) {
-          for (let k = i + 1; k < tour.length; k++) {
+        for (let i = 1; i < tour.length - 2; i++) {
+          for (let k = i + 1; k < tour.length - 1; k++) {
             const candidate = [
               ...tour.slice(0, i),
               ...tour.slice(i, k + 1).reverse(),
               ...tour.slice(k + 1)
             ];
-            const d = loopDistance(candidate);
+            const d = pathDistance(candidate);
             if (d + 1 < bestDist) {
               tour.splice(0, tour.length, ...candidate);
               bestDist = d;
@@ -1292,12 +1335,12 @@
       improved = true;
       while (improved) {
         improved = false;
-        for (let i = 1; i < tour.length; i++) {
+        for (let i = 1; i < tour.length - 1; i++) {
           const node = tour[i];
           const withoutNode = [...tour.slice(0, i), ...tour.slice(i + 1)];
-          for (let pos = 1; pos <= withoutNode.length; pos++) {
+          for (let pos = 1; pos <= withoutNode.length - 1; pos++) {
             const cand = [...withoutNode.slice(0, pos), node, ...withoutNode.slice(pos)];
-            const d = loopDistance(cand);
+            const d = pathDistance(cand);
             if (d + 1 < bestDist) {
               tour.splice(0, tour.length, ...cand);
               bestDist = d;
@@ -1309,7 +1352,7 @@
         }
       }
 
-      return tour.slice(1);
+      return tour.slice(1, tour.length - 1);
     }
 
     async function geocodeAllStopsIfNeeded() {
@@ -1347,9 +1390,12 @@
     }
 
     async function optimizeRoadLoop() {
-      if (!config.start) {
+      const startAddr = getStartAddress();
+      const endAddr = getEndAddress();
+
+      if (!startAddr || !endAddr) {
         toggleSettings();
-        alert("⚠️ Imposta il punto di PARTENZA e RIENTRO nelle Impostazioni!");
+        alert("⚠️ Imposta sia il punto di PARTENZA che il punto di ARRIVO nelle Impostazioni!");
         return;
       }
       if (stops.length === 0) {
@@ -1357,14 +1403,22 @@
         return;
       }
 
-      setStatus("📍 Verifica punto di partenza e rientro...", "#3b82f6");
-      const startGeo = cachedStartGeo || (await geocodeInTargetCity(config.start));
+      setStatus("📍 Verifica punto di partenza e punto di arrivo...", "#3b82f6");
+      const startGeo = cachedStartGeo || (await geocodeInTargetCity(startAddr));
       if (!startGeo) {
-        alert(`⚠️ Punto di partenza/rientro "${config.start}" non trovato a ${getTargetCity()}.`);
+        alert(`⚠️ Punto di partenza "${startAddr}" non trovato a ${getTargetCity()}.`);
         toggleSettings();
         return;
       }
       cachedStartGeo = startGeo;
+
+      const endGeo = cachedEndGeo || (await geocodeInTargetCity(endAddr));
+      if (!endGeo) {
+        alert(`⚠️ Punto di arrivo "${endAddr}" non trovato a ${getTargetCity()}.`);
+        toggleSettings();
+        return;
+      }
+      cachedEndGeo = endGeo;
 
       document.getElementById("unmatchedBox").classList.add("hidden");
       const { validStops, failedStops } = await geocodeAllStopsIfNeeded();
@@ -1386,20 +1440,20 @@
 
       const allPoints = [
         { lat: startGeo.lat, lon: startGeo.lon },
-        ...activeStops.map(s => ({ lat: s.lat, lon: s.lon }))
+        ...activeStops.map(s => ({ lat: s.lat, lon: s.lon })),
+        { lat: endGeo.lat, lon: endGeo.lon }
       ];
 
       const roadMatrix = await getRoadDistanceMatrix(allPoints);
-      const orderedOneBased = solveClosedRoadLoop(roadMatrix);
-      const orderedActive = orderedOneBased.map(idx => activeStops[idx - 1]);
+      const orderedIntermediates = solveStartToEndPath(roadMatrix);
+      const orderedActive = orderedIntermediates.map(idx => activeStops[idx - 1]);
 
       stops = [...orderedActive, ...doneStops, ...failedStops];
       saveStops();
       refreshOpenMapMarkers();
-      setStatus(`✅ Giro ordinato (${orderedActive.length} fermate) con rientro a <b>${startGeo.label}</b>.`, "#10b981");
+      setStatus(`✅ Giro ordinato (${orderedActive.length} fermate): da <b>${startGeo.label}</b> a <b>${endGeo.label}</b>.`, "#10b981");
     }
 
-    // --- MAPPA SEGNAPOSTO ---
     function drawMapPins() {
       if (!leafletMap) return;
 
@@ -1411,16 +1465,29 @@
       const bounds = [];
 
       if (cachedStartGeo && cachedStartGeo.lat && cachedStartGeo.lon) {
-        const baseIcon = L.divIcon({
+        const startIcon = L.divIcon({
           className: "",
-          html: `<div class="pin-marker base-pin">BASE</div>`,
+          html: `<div class="pin-marker base-pin">START</div>`,
           iconSize: [34, 34],
           iconAnchor: [17, 17]
         });
-        L.marker([cachedStartGeo.lat, cachedStartGeo.lon], { icon: baseIcon })
+        L.marker([cachedStartGeo.lat, cachedStartGeo.lon], { icon: startIcon })
           .addTo(leafletMap)
-          .bindPopup(`<div style="font-family:sans-serif;color:#111;"><b>🏁 Partenza / Rientro</b><br>${cachedStartGeo.label}</div>`);
+          .bindPopup(`<div style="font-family:sans-serif;color:#111;"><b>🚀 Punto di Partenza</b><br>${cachedStartGeo.label}</div>`);
         bounds.push([cachedStartGeo.lat, cachedStartGeo.lon]);
+      }
+
+      if (cachedEndGeo && cachedEndGeo.lat && cachedEndGeo.lon) {
+        const endIcon = L.divIcon({
+          className: "",
+          html: `<div class="pin-marker end-pin">FINE</div>`,
+          iconSize: [34, 34],
+          iconAnchor: [17, 17]
+        });
+        L.marker([cachedEndGeo.lat, cachedEndGeo.lon], { icon: endIcon })
+          .addTo(leafletMap)
+          .bindPopup(`<div style="font-family:sans-serif;color:#111;"><b>🏁 Punto di Arrivo</b><br>${cachedEndGeo.label}</div>`);
+        bounds.push([cachedEndGeo.lat, cachedEndGeo.lon]);
       }
 
       activeStops.forEach((s, idx) => {
@@ -1475,8 +1542,11 @@
         return;
       }
 
-      if (config.start && !cachedStartGeo) {
-        cachedStartGeo = await geocodeInTargetCity(config.start);
+      if (getStartAddress() && !cachedStartGeo) {
+        cachedStartGeo = await geocodeInTargetCity(getStartAddress());
+      }
+      if (getEndAddress() && !cachedEndGeo) {
+        cachedEndGeo = await geocodeInTargetCity(getEndAddress());
       }
 
       document.getElementById("unmatchedBox").classList.add("hidden");
